@@ -54,7 +54,7 @@ function ProductDetails() {
             <strong>Catégorie :</strong> {product.category}
           </p>
           <p>
-            <strong>Note :</strong> ⭐ {product.rating} / 5
+            <strong>Note :</strong>  {product.rating} / 5
           </p>
           <button className="btn" onClick={() => addToCart(product)}>
             Ajouter au panier

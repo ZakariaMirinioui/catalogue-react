@@ -10,7 +10,7 @@ export function Loader({ message = 'Chargement...' }) {
 export function ErrorMessage({ message }) {
   return (
     <p className="status error" role="alert">
-      ❌ {message}
+      {message}
     </p>
   )
 }
