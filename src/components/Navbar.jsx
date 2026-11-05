@@ -9,7 +9,7 @@ function Navbar() {
   return (
     <header className="navbar">
       <Link to="/" className="logo">
-        🛍️ Catalogue
+        Catalogue
       </Link>
       <nav>
         <NavLink to="/" end>Accueil</NavLink>

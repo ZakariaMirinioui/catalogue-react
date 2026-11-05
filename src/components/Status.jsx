@@ -2,7 +2,7 @@
 export function Loader({ message = 'Chargement...' }) {
   return (
     <p className="status" role="status">
-      ⏳ {message}
+      {message}
     </p>
   )
 }
