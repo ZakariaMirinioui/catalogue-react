@@ -1,0 +1,6 @@
+base courante : catalogue
+catalogue.users = 54
+catalogue.products = 30
+lecture catalogue_test refusee : Unauthorized - not authorized on catalogue_test to execute command { aggregate: "users", pipeline: [ { $match: {} }, { $group: { _id: 1, n: { $sum: 1 } } } ], cursor: {}, lsid: { id: UUID("4c501d7a-870f-424c-9a84-c46481f598da") }, $clusterTime: { clusterTime: Timestamp(1797445245, 1), signature: { hash: BinData(0, D5F54EFD1A3C9F782EE2621597AE8964D311A900), keyId: 7719966116969185286 } }, $readPreference: { mode: "primaryPreferred" }, $db: "catalogue_test" }
+lecture catalogue_bench refusee : Unauthorized - not authorized on catalogue_bench to execute command { aggregate: "products", pipeline: [ { $match: {} }, { $group: { _id: 1, n: { $sum: 1 } } } ], cursor: {}, lsid: { id: UUID("a0cfdace-6828-4a8b-b922-2be71983b06d") }, $clusterTime: { clusterTime: Timestamp(1797445245, 1), signature: { hash: BinData(0, D5F54EFD1A3C9F782EE2621597AE8964D311A900), keyId: 7719966116969185286 } }, $readPreference: { mode: "primaryPreferred" }, $db: "catalogue_bench" }
+roles de catalogue_app : [{"role":"readWrite","db":"catalogue"}]

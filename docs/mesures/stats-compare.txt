@@ -1,0 +1,58 @@
+{
+  "documentsCommandesTransferesParFind": 160,
+  "aggregation": [
+    {
+      "userId": "6b22d4c1a6d42bf340f0fa60",
+      "totalSpent": 14185.17,
+      "ordersCount": 5
+    },
+    {
+      "userId": "6b22d4c1a6d42bf340f0fa6b",
+      "totalSpent": 12319.26,
+      "ordersCount": 5
+    },
+    {
+      "userId": "6b22d4c1a6d42bf340f0fa62",
+      "totalSpent": 11719.14,
+      "ordersCount": 6
+    },
+    {
+      "userId": "6b22d4c1a6d42bf340f0fa58",
+      "totalSpent": 10029.1,
+      "ordersCount": 6
+    },
+    {
+      "userId": "6b22d4c1a6d42bf340f0fa7a",
+      "totalSpent": 9949.35,
+      "ordersCount": 2
+    }
+  ],
+  "findReduce": [
+    {
+      "userId": "6b22d4c1a6d42bf340f0fa60",
+      "totalSpent": 14185.17,
+      "ordersCount": 5
+    },
+    {
+      "userId": "6b22d4c1a6d42bf340f0fa6b",
+      "totalSpent": 12319.26,
+      "ordersCount": 5
+    },
+    {
+      "userId": "6b22d4c1a6d42bf340f0fa62",
+      "totalSpent": 11719.14,
+      "ordersCount": 6
+    },
+    {
+      "userId": "6b22d4c1a6d42bf340f0fa58",
+      "totalSpent": 10029.1,
+      "ordersCount": 6
+    },
+    {
+      "userId": "6b22d4c1a6d42bf340f0fa7a",
+      "totalSpent": 9949.35,
+      "ordersCount": 2
+    }
+  ],
+  "resultatsIdentiques": true
+}
