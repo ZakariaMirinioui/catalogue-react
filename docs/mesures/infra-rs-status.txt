@@ -1,0 +1,10 @@
+﻿set=rs0 members=1 state=PRIMARY
+[
+  'root'
+]
+[
+  'catalogue_app'
+]
+[
+  'catalogue_test'
+]

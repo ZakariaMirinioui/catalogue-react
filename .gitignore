@@ -3,3 +3,8 @@ dist
 .env
 .env.*
 !.env.example
+api/node_modules
+api/coverage
+api-sql/node_modules
+api-sql/dist
+*.log
