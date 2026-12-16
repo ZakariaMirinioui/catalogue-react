@@ -48,6 +48,31 @@ function collectStages(plan, stages = []) {
   return stages;
 }
 
+// Mesure répétée côté client (médiane sur 7 exécutions) pour comparer avec Prisma.
+async function measureRepeated(collection, filter, runs = 7) {
+  const times = [];
+  let returned = 0;
+  for (let i = 0; i < runs; i += 1) {
+    const start = process.hrtime.bigint();
+    // eslint-disable-next-line no-await-in-loop
+    const rows = await collection
+      .find(filter)
+      .sort({ price: 1 })
+      .project({ _id: 1, title: 1, price: 1 })
+      .toArray();
+    const elapsedMs = Number(process.hrtime.bigint() - start) / 1e6;
+    times.push(Math.round(elapsedMs * 100) / 100);
+    returned = rows.length;
+  }
+  const sorted = [...times].sort((a, b) => a - b);
+  return {
+    runs,
+    tempsMs: sorted,
+    medianeMs: sorted[Math.floor(sorted.length / 2)],
+    lignesRetournees: returned,
+  };
+}
+
 function summarizeExplain(explain) {
   const plan = explain.queryPlanner.winningPlan;
   const execution = explain.executionStats;
@@ -122,6 +147,7 @@ async function run() {
   // --- Mesure SANS index (seul l'index _id existe) ---
   const beforeExplain = await query().explain('executionStats');
   const before = summarizeExplain(beforeExplain);
+  const beforeRepeated = await measureRepeated(products, filter);
 
   // --- Création de l'index composé { category: 1, price: 1 } ---
   console.log('Création de l’index { category: 1, price: 1 }...');
@@ -131,6 +157,7 @@ async function run() {
 
   const afterExplain = await query().explain('executionStats');
   const after = summarizeExplain(afterExplain);
+  const afterRepeated = await measureRepeated(products, filter);
 
   // --- Index de pagination par curseur sur Review : { product: 1, _id: -1 } ---
   const productIds = Array.from({ length: 60 }, () => new mongoose.Types.ObjectId());
@@ -171,6 +198,8 @@ async function run() {
     tri: { price: 1 },
     avantIndex: before,
     apresIndex: after,
+    mesureRepeteeAvant: beforeRepeated,
+    mesureRepeteeApres: afterRepeated,
     indexReview: {
       index: 'product_1__id_-1',
       requete: `product=${targetProduct} tri _id desc limit 10`,
