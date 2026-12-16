@@ -1,0 +1,61 @@
+
+> catalogue-react@1.0.0 test
+> node node_modules/vitest/vitest.mjs run
+
+
+[1m[7m[36m RUN [39m[27m[22m [36mv2.1.9 [39m[90mC:/Users/ziko9/Desktop/Personal Space/Study/Licence/TPs & TDs/catalogue-react[39m
+
+(node:17684) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:7876) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:18272) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:10884) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:3052) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:19028) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:24820) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+ [32m✓[39m src/__tests__/cartReducer.test.js [2m([22m[2m4 tests[22m[2m)[22m[90m 11[2mms[22m[39m
+[90mstderr[2m | src/__tests__/Routes.test.jsx[2m > [22m[2mRoutage[2m > [22m[2maffiche la page d'accueil sur /
+[22m[39m⚠️ React Router Future Flag Warning: React Router will begin wrapping state updates in `React.startTransition` in v7. You can use the `v7_startTransition` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_starttransition.
+⚠️ React Router Future Flag Warning: Relative route resolution within Splat routes is changing in v7. You can use the `v7_relativeSplatPath` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_relativesplatpath.
+
+ [32m✓[39m src/__tests__/ErrorBoundary.test.jsx [2m([22m[2m1 test[22m[2m)[22m[33m 503[2mms[22m[39m
+   [33m[2m✓[22m[39m ErrorBoundary[2m > [22maffiche une UI de secours quand un enfant plante [33m500[2mms[22m[39m
+[90mstderr[2m | src/__tests__/AdminStats.test.jsx[2m > [22m[2mPage /admin/stats[2m > [22m[2mrefuse l’accès à un compte user
+[22m[39m⚠️ React Router Future Flag Warning: React Router will begin wrapping state updates in `React.startTransition` in v7. You can use the `v7_startTransition` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_starttransition.
+⚠️ React Router Future Flag Warning: Relative route resolution within Splat routes is changing in v7. You can use the `v7_relativeSplatPath` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_relativesplatpath.
+
+[90mstderr[2m | src/__tests__/Favorites.test.jsx[2m > [22m[2mFavoris[2m > [22m[2majoute puis retire un favori depuis une carte produit
+[22m[39m⚠️ React Router Future Flag Warning: React Router will begin wrapping state updates in `React.startTransition` in v7. You can use the `v7_startTransition` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_starttransition.
+⚠️ React Router Future Flag Warning: Relative route resolution within Splat routes is changing in v7. You can use the `v7_relativeSplatPath` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_relativesplatpath.
+
+[90mstderr[2m | src/__tests__/Cart.test.jsx[2m > [22m[2mPanier (test d'intégration)[2m > [22m[2maffiche "panier vide" au départ
+[22m[39m⚠️ React Router Future Flag Warning: React Router will begin wrapping state updates in `React.startTransition` in v7. You can use the `v7_startTransition` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_starttransition.
+⚠️ React Router Future Flag Warning: Relative route resolution within Splat routes is changing in v7. You can use the `v7_relativeSplatPath` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_relativesplatpath.
+
+ [32m✓[39m src/__tests__/Routes.test.jsx [2m([22m[2m3 tests[22m[2m)[22m[33m 860[2mms[22m[39m
+   [33m[2m✓[22m[39m Routage[2m > [22mredirige /admin vers la page de connexion si non connecté [33m409[2mms[22m[39m
+[90mstderr[2m | src/__tests__/ProductDetails.test.jsx[2m > [22m[2mFiche produit — avis[2m > [22m[2maffiche la note moyenne, les avis et charge la suite avec nextCursor
+[22m[39m⚠️ React Router Future Flag Warning: React Router will begin wrapping state updates in `React.startTransition` in v7. You can use the `v7_startTransition` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_starttransition.
+⚠️ React Router Future Flag Warning: Relative route resolution within Splat routes is changing in v7. You can use the `v7_relativeSplatPath` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_relativesplatpath.
+
+ [32m✓[39m src/__tests__/AdminStats.test.jsx [2m([22m[2m2 tests[22m[2m)[22m[33m 922[2mms[22m[39m
+   [33m[2m✓[22m[39m Page /admin/stats[2m > [22mrefuse l’accès à un compte user [33m625[2mms[22m[39m
+ [32m✓[39m src/__tests__/Cart.test.jsx [2m([22m[2m3 tests[22m[2m)[22m[33m 702[2mms[22m[39m
+   [33m[2m✓[22m[39m Panier (test d'intégration)[2m > [22majoute un produit, modifie la quantité et calcule le total [33m424[2mms[22m[39m
+ [32m✓[39m src/__tests__/Favorites.test.jsx [2m([22m[2m2 tests[22m[2m)[22m[33m 1205[2mms[22m[39m
+   [33m[2m✓[22m[39m Favoris[2m > [22majoute puis retire un favori depuis une carte produit [33m1152[2mms[22m[39m
+ [32m✓[39m src/__tests__/ProductDetails.test.jsx [2m([22m[2m3 tests[22m[2m)[22m[33m 1686[2mms[22m[39m
+   [33m[2m✓[22m[39m Fiche produit — avis[2m > [22maffiche la note moyenne, les avis et charge la suite avec nextCursor [33m900[2mms[22m[39m
+   [33m[2m✓[22m[39m Fiche produit — avis[2m > [22menvoie un avis pour un utilisateur connecté et rafraîchit la fiche [33m666[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m7 passed[39m[22m[90m (7)[39m
+[2m      Tests [22m [1m[32m18 passed[39m[22m[90m (18)[39m
+[2m   Start at [22m 18:33:43
+[2m   Duration [22m 7.69s[2m (transform 2.54s, setup 4.63s, collect 7.69s, tests 5.89s, environment 20.37s, prepare 2.93s)[22m
+

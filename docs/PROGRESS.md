@@ -2,21 +2,47 @@
 
 ## Cadrage et audit — ✅ FAIT
 
-- Énoncés récupérés et copiés dans `docs/partie2.pdf` et `docs/partie3.pdf` ; texte extrait dans `docs/partie2.txt` et `docs/partie3.txt` (7 pages + 6 pages).
-- Plan recalé sur l'énoncé réel (`docs/PLAN.md`) : ex. 20 choix de base, ex. 21 modélisation + seed, ex. 22 avis + favoris, ex. 23 filtres + curseur, ex. 24 index, ex. 25 N+1, ex. 26 stats, ex. 27 transactions, ex. 28 sécurité, ex. 29 Prisma, ex. 30 front, ex. 31 tests, bonus ex. 32.
-- Audit du dépôt : front Partie 1 seul, API absente ; décision de construire `api/` selon `docs/partie2.pdf` (D1).
-- Tests front : 11/11 verts ; build OK ; sorties dans `docs/mesures/prompt0-*.txt`.
-- Règles permanentes mises à jour dans `AGENTS.md` ; choix techniques dans `docs/DECISIONS.md`.
+- Énoncés dans `docs/partie2.pdf` et `docs/partie3.pdf` (texte extrait dans les `.txt` voisins), plan recalé dans `docs/PLAN.md`.
+- Front Partie 1 audité (11 tests verts, build OK) ; API absente, construite dans `api/` selon `docs/partie2.pdf` (D1).
+- Choix et hypothèses consignés dans `docs/DECISIONS.md` (D1 à D18).
 
-## Socle API Partie 2 — 🔄 EN COURS
+## Infrastructure — ✅ FAIT (vérifié : `docs/mesures/infra-rs-status.txt`)
 
-- Arborescence `api/` créée selon l'énoncé.
-- Modèles User, Product, Order ; authentification JWT, RBAC, CRUD produits, commandes, utilisateurs.
-- Tests Jest/Supertest à écrire et exécuter.
+- `docker-compose.yml` : MongoDB 8 en replica set `rs0` avec authentification et keyFile (`docker/mongo-entrypoint.sh`), PostgreSQL 17.
+- Utilisateurs dédiés : `catalogue_app` (`readWrite` sur `catalogue`), `catalogue_test` (`readWrite` sur `catalogue_test` et `catalogue_bench`).
+- `.env.example` à la racine, dans `api/` et `api-sql/` ; aucun `.env` versionné.
 
-## Étapes suivantes
+## API principale (`api/`) — ✅ FAIT
 
-- Infrastructure Docker : MongoDB replica set + auth + utilisateurs dédiés, PostgreSQL.
-- Ex. 20 et 21 : document de choix, modèles Review/favoris, seed complet.
-- Ex. 22–31 : avis/favoris, requêtes, index, N+1, stats, transactions, sécurité, Prisma, front, tests.
-- Audit final depuis un état propre.
+- Socle Partie 2 : Express 4, Mongoose 8, JWT, RBAC, CRUD produits, commandes, utilisateurs, validation, sanitize, erreurs centralisées.
+- Ex. 21 : modèles `Review` et favoris, index uniques et de pagination, seed complet (50 utilisateurs, 30 produits, 300 avis, 200 commandes) lancé deux fois (`seed-run1.txt`, `seed-run2.txt`, `seed-verification.txt`).
+- Ex. 22–23 : avis, favoris, filtres prix/stock/catégorie/recherche/tri, pagination par curseur des avis.
+- Ex. 24 : benchmark 50 000 produits avant/après index (`benchmark-run1.txt`) — COLLSCAN 50 000 docs 73 ms → IXSCAN 1 749 docs 8 ms.
+- Ex. 25 : N+1 mesuré (`n-plus-one.txt`) — 42 requêtes naïves → 2 requêtes avec `populate`, code naïf supprimé.
+- Ex. 26 : trois routes `/stats/*` admin, comparaison agrégation vs `find`+`reduce` (`stats-compare.txt`).
+- Ex. 27 : `POST /orders` transactionnel sur replica set (`tests/transactions.test.js`).
+- Ex. 28 : sanitize, bcrypt 10 tours mesuré (`bcrypt-timing.txt`), moindre privilège (`least-privilege.txt`), démo d'injection sur branche non fusionnée (`injection-demo.txt`).
+
+## Version SQL (`api-sql/`) — ✅ FAIT
+
+- PostgreSQL + Prisma 7.10.1 épinglé, TypeScript ESM, port 3001.
+- Schéma, migration, seed (50 users, 30 products, 300 reviews, 200 orders), routes produits/avis/top-clients/commandes transactionnelles.
+- Preuves : `api-sql-smoke.txt`, `api-sql-benchmark.txt` (médiane Prisma 22,94 ms vs 26,42 ms Mongoose ; Index Scan 8,232 ms vs 8 ms), `api-sql-npm-ls.txt`, `api-sql-queries.txt`.
+
+## Front React (ex. 18 + ex. 30) — ✅ FAIT
+
+- `src/services/api.js` branché sur `/api/v1` via `VITE_API_URL`, jeton Bearer automatique, gestion 400/401/403, normalisation `id`.
+- `AuthContext` réel (`/auth/login`, `/auth/me`, inscription, déconnexion, favoris), `ProtectedRoute` avec `adminOnly`.
+- Catalogue filtrable (prix min/max, en stock, catégorie, recherche, tri, pagination retour page 1), fiche produit (note moyenne, `ratingCount`, avis « Charger plus », formulaire avec 409 exact et 401 → `/login`), cœur favori, `/favoris`, `/commandes`, `/admin` CRUD, `/admin/stats` trois tableaux.
+- Vérifié : `npm test` 18/18 (`docs/mesures/front-tests.txt`), `npm run build` OK (`docs/mesures/front-build.txt`).
+
+## Tests API et livrables (ex. 31) — ✅ FAIT
+
+- 36 tests Jest/Supertest (8 suites) sur `catalogue_test` ; couverture 93,88 % instructions (`docs/mesures/api-coverage.txt`).
+- `README.md` (installation, replica set, PostgreSQL, seed, tests, benchmark, sauvegarde, TLS, rotation des secrets).
+- `docs/collection-postman.json` (v2.1 : auth, produits, avis, favoris, stats, commandes, utilisateurs).
+- `docs/RAPPORT.md` (3 pages max) et `docs/DECISIONS.md`.
+
+## Reste à faire
+
+- Optionnel (bonus ex. 32) : recherche plein texte `$text`, service API dans `docker-compose`, cache de statistiques, script de sauvegarde, soft delete.

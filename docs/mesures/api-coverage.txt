@@ -1,0 +1,57 @@
+
+> catalogue-api@1.0.0 test:coverage
+> node node_modules/jest/bin/jest.js --runInBand --coverage
+
+PASS tests/reviews.test.js (9.338 s)
+PASS tests/stats.test.js
+PASS tests/products.test.js
+PASS tests/orders.test.js
+PASS tests/transactions.test.js
+PASS tests/favorites.test.js
+PASS tests/auth.test.js
+PASS tests/security.test.js
+------------------------|---------|----------|---------|---------|--------------------------
+File                    | % Stmts | % Branch | % Funcs | % Lines | Uncovered Line #s        
+------------------------|---------|----------|---------|---------|--------------------------
+All files               |   93.88 |    81.66 |   96.07 |   93.79 |                          
+ config                 |   85.71 |    33.33 |     100 |   85.71 |                          
+  db.js                 |   85.71 |    33.33 |     100 |   85.71 | 6                        
+ controllers            |   96.22 |    89.38 |     100 |   96.22 |                          
+  authController.js     |   96.29 |       75 |     100 |   96.29 | 66                       
+  favoriteController.js |   85.71 |     62.5 |     100 |   85.71 | 13,35,52                 
+  orderController.js    |    97.5 |    92.85 |     100 |    97.5 | 86                       
+  productController.js  |   96.07 |    90.47 |     100 |   96.07 | 111,120                  
+  reviewController.js   |   98.03 |    96.66 |     100 |   98.03 | 86                       
+  statsController.js    |     100 |      100 |     100 |     100 |                          
+  userController.js     |     100 |      100 |     100 |     100 |                          
+ middlewares            |   77.14 |    68.33 |   85.71 |   76.11 |                          
+  auth.js               |   91.66 |      100 |     100 |   91.66 | 18                       
+  authorize.js          |     100 |      100 |     100 |     100 |                          
+  errorHandler.js       |   39.13 |    29.16 |      50 |   39.13 | 4,9,13,17-19,25-32,38-41 
+  notFound.js           |      50 |      100 |       0 |      50 | 2                        
+  sanitize.js           |     100 |      100 |     100 |     100 |                          
+  validate.js           |     100 |      100 |     100 |     100 |                          
+  validateObjectId.js   |     100 |       60 |     100 |     100 | 4-6                      
+ models                 |     100 |      100 |     100 |     100 |                          
+  Order.js              |     100 |      100 |     100 |     100 |                          
+  Product.js            |     100 |      100 |     100 |     100 |                          
+  Review.js             |     100 |      100 |     100 |     100 |                          
+  User.js               |     100 |      100 |     100 |     100 |                          
+ routes                 |     100 |      100 |     100 |     100 |                          
+  authRoutes.js         |     100 |      100 |     100 |     100 |                          
+  favoriteRoutes.js     |     100 |      100 |     100 |     100 |                          
+  orderRoutes.js        |     100 |      100 |     100 |     100 |                          
+  productRoutes.js      |     100 |      100 |     100 |     100 |                          
+  reviewRoutes.js       |     100 |      100 |     100 |     100 |                          
+  statsRoutes.js        |     100 |      100 |     100 |     100 |                          
+  userRoutes.js         |     100 |      100 |     100 |     100 |                          
+ utils                  |     100 |      100 |     100 |     100 |                          
+  httpError.js          |     100 |      100 |     100 |     100 |                          
+  wrap.js               |     100 |      100 |     100 |     100 |                          
+------------------------|---------|----------|---------|---------|--------------------------
+
+Test Suites: 8 passed, 8 total
+Tests:       36 passed, 36 total
+Snapshots:   0 total
+Time:        14.419 s, estimated 15 s
+Ran all test suites.
