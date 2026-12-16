@@ -1,0 +1,17 @@
+﻿node: v26.15.0
+npm: 11.21.3
+docker-cli: Docker version 29.5.3, build d1c06ef
+
+--- npm ls --depth=0 ---
+catalogue-react@1.0.0 C:\Users\ziko9\Desktop\Personal Space\Study\Licence\TPs & TDs\catalogue-react
++-- @testing-library/jest-dom@6.9.1
++-- @testing-library/react@16.3.3
++-- @testing-library/user-event@14.6.8
++-- @vitejs/plugin-react@4.7.0
++-- jsdom@25.0.1
++-- react-dom@18.3.1
++-- react-router-dom@6.30.6
++-- react@18.3.1
++-- vite@5.4.21
+`-- vitest@2.1.9
+
