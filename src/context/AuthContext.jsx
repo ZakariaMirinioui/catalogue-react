@@ -1,4 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react'
+import { useNavigate } from 'react-router-dom'
 import * as api from '../services/api.js'
 
 const AuthContext = createContext(null)
@@ -6,6 +7,7 @@ const AuthContext = createContext(null)
 // Authentification réelle : jeton JWT stocké localement, utilisateur rechargé
 // via /auth/me au démarrage, favoris synchronisés avec le serveur.
 export function AuthProvider({ children }) {
+  const navigate = useNavigate()
   const [user, setUser] = useState(null)
   const [favorites, setFavorites] = useState([])
   const [loading, setLoading] = useState(() => Boolean(api.getToken()))
@@ -44,10 +46,12 @@ export function AuthProvider({ children }) {
     function handleUnauthorized() {
       setUser(null)
       setFavorites([])
+      // Un 401 sur une requête authentifiée déconnecte et redirige vers /login.
+      navigate('/login')
     }
     window.addEventListener('auth:unauthorized', handleUnauthorized)
     return () => window.removeEventListener('auth:unauthorized', handleUnauthorized)
-  }, [])
+  }, [navigate])
 
   const login = useCallback(async (email, password) => {
     const { token, user: loggedUser } = await api.login(email, password)

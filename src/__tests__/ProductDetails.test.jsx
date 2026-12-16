@@ -182,4 +182,21 @@ describe('Fiche produit — avis', () => {
       'Vous avez déjà noté ce produit'
     )
   })
+
+  it("redirige vers /login quand l'envoi de l'avis renvoie 401", async () => {
+    const user = userEvent.setup()
+    connecter()
+    api.getProductById.mockResolvedValue(product)
+    api.getProductReviews.mockResolvedValue({ data: [], nextCursor: null })
+    api.createReview.mockRejectedValue(
+      Object.assign(new Error('Jeton expiré'), { status: 401 })
+    )
+
+    renderDetails()
+
+    const submit = await screen.findByRole('button', { name: "Publier l'avis" })
+    await user.click(submit)
+
+    expect(await screen.findByRole('heading', { name: 'Connexion' })).toBeInTheDocument()
+  })
 })
