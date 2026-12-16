@@ -1,8 +1,10 @@
+const mongoose = require('mongoose');
 const Order = require('../models/Order');
 const Product = require('../models/Product');
 const httpError = require('../utils/httpError');
 
-// POST /api/v1/orders — le client n'envoie que les identifiants et les quantités.
+// POST /api/v1/orders — création transactionnelle : le stock est décrémenté et la
+// commande enregistrée dans la même transaction, ou rien n'est appliqué.
 exports.create = async (req, res) => {
   const requested = req.body.items;
 
@@ -13,45 +15,59 @@ exports.create = async (req, res) => {
     quantities.set(id, (quantities.get(id) || 0) + item.quantity);
   }
 
-  const products = await Product.find({ _id: { $in: [...quantities.keys()] } });
-  const byId = new Map(products.map((product) => [String(product._id), product]));
+  const session = await mongoose.startSession();
+  let order;
 
-  const lines = [];
-  for (const [id, quantity] of quantities) {
-    const product = byId.get(id);
-    if (!product) {
-      throw httpError(404, 'Produit introuvable.');
-    }
-    if (product.stock < quantity) {
-      throw httpError(400, `Stock insuffisant pour ${product.title}.`);
-    }
-    lines.push({
-      product: product._id,
-      title: product.title,
-      unitPrice: product.price,
-      quantity,
+  try {
+    await session.withTransaction(async () => {
+      const lines = [];
+
+      // Les mises à jour sont faites séquentiellement, jamais avec Promise.all,
+      // pour rester dans la même session de transaction.
+      for (const [id, quantity] of quantities) {
+        const product = await Product.findOneAndUpdate(
+          { _id: id, stock: { $gte: quantity } },
+          { $inc: { stock: -quantity } },
+          { new: true, session }
+        ).lean();
+
+        if (!product) {
+          const current = await Product.findById(id).session(session).select('title stock').lean();
+          if (!current) {
+            throw httpError(404, 'Produit introuvable.');
+          }
+          throw httpError(400, `Stock insuffisant pour ${current.title}.`);
+        }
+
+        lines.push({
+          product: product._id,
+          title: product.title,
+          unitPrice: product.price,
+          quantity,
+        });
+      }
+
+      // Le total est toujours recalculé côté serveur à partir des prix en base.
+      const total =
+        Math.round(
+          lines.reduce((sum, line) => sum + line.unitPrice * line.quantity, 0) * 100
+        ) / 100;
+
+      const [created] = await Order.create(
+        [
+          {
+            user: req.user.id,
+            items: lines,
+            total,
+          },
+        ],
+        { session }
+      );
+      order = created;
     });
+  } finally {
+    await session.endSession();
   }
-
-  // Le total est toujours recalculé côté serveur à partir des prix en base.
-  const total = Math.round(
-    lines.reduce((sum, line) => sum + line.unitPrice * line.quantity, 0) * 100
-  ) / 100;
-
-  const order = await Order.create({
-    user: req.user.id,
-    items: lines,
-    total,
-  });
-
-  await Product.bulkWrite(
-    lines.map((line) => ({
-      updateOne: {
-        filter: { _id: line.product },
-        update: { $inc: { stock: -line.quantity } },
-      },
-    }))
-  );
 
   return res.status(201).json({ data: order });
 };

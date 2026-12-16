@@ -89,6 +89,36 @@ describe('API des produits', () => {
     expect(removed.status).toBe(204);
   });
 
+  test('GET /products combine minPrice, maxPrice et inStock avec la pagination et la recherche', async () => {
+    await createProduct({ title: 'Écouteurs pas cher', category: 'audio', price: 50, stock: 5 });
+    await createProduct({ title: 'Écouteurs milieu', category: 'audio', price: 200, stock: 0 });
+    await createProduct({ title: 'Écouteurs cher', category: 'audio', price: 700, stock: 2 });
+    await createProduct({ title: 'Enceinte', category: 'audio', price: 300, stock: 3 });
+
+    const between = await request(app).get(
+      '/api/v1/products?minPrice=100&maxPrice=700&sort=price&page=1&limit=10'
+    );
+    expect(between.status).toBe(200);
+    expect(between.body.total).toBe(3);
+    expect(between.body.data.map((p) => p.price)).toEqual([200, 300, 700]);
+
+    const inStock = await request(app).get(
+      '/api/v1/products?minPrice=100&maxPrice=700&inStock=true&q=écouteurs'
+    );
+    expect(inStock.status).toBe(200);
+    expect(inStock.body.total).toBe(1);
+    expect(inStock.body.data[0].title).toBe('Écouteurs cher');
+
+    const badRange = await request(app).get('/api/v1/products?minPrice=500&maxPrice=100');
+    expect(badRange.status).toBe(400);
+
+    const badPrice = await request(app).get('/api/v1/products?minPrice=abc');
+    expect(badPrice.status).toBe(400);
+
+    const badStock = await request(app).get('/api/v1/products?inStock=oui');
+    expect(badStock.status).toBe(400);
+  });
+
   test('GET /products/categories renvoie les catégories triées', async () => {
     await createProduct({ category: 'zeta' });
     await createProduct({ category: 'alpha' });

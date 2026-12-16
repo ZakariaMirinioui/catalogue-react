@@ -18,7 +18,6 @@ const productSchema = new mongoose.Schema(
       type: String,
       required: [true, 'La catégorie est obligatoire.'],
       trim: true,
-      index: true,
     },
     price: {
       type: Number,
@@ -53,5 +52,8 @@ const productSchema = new mongoose.Schema(
   },
   { timestamps: true }
 );
+
+// Index composé pour le filtre catégorie + prix et le tri par prix (ex. 24).
+productSchema.index({ category: 1, price: 1 });
 
 module.exports = mongoose.model('Product', productSchema);
