@@ -1,0 +1,70 @@
+
+> catalogue-api-sql@1.0.0 benchmark
+> node node_modules/tsx/dist/cli.mjs scripts/benchmark.ts
+
+Insertion de 50000 produits dans catalogue_sql_bench par lots de 5000...
+Insertion terminée en 32873 ms.
+Index PostgreSQL : ["Product_category_price_idx","Product_pkey"]
+--- Résumé du benchmark SQL ---
+{
+  "base": "catalogue_sql_bench",
+  "produits": 50000,
+  "documentsCategorieCible": 2464,
+  "filtre": {
+    "category": "electronics",
+    "price": {
+      "gte": 100,
+      "lte": 800
+    }
+  },
+  "tri": {
+    "price": "asc"
+  },
+  "prismaMesureRepetee": {
+    "runs": 7,
+    "tempsMs": [
+      14.11,
+      17.35,
+      21.89,
+      22.94,
+      29.56,
+      33.02,
+      95.46
+    ],
+    "medianeMs": 22.94,
+    "lignesRetournees": 1749
+  },
+  "explain": {
+    "planningTimeMs": 1.278,
+    "executionTimeMs": 8.232,
+    "plan": {
+      "Node Type": "Index Scan",
+      "Parallel Aware": false,
+      "Async Capable": false,
+      "Scan Direction": "Forward",
+      "Index Name": "Product_category_price_idx",
+      "Relation Name": "Product",
+      "Alias": "Product",
+      "Startup Cost": 0.41,
+      "Total Cost": 8.44,
+      "Plan Rows": 1,
+      "Plan Width": 44,
+      "Actual Startup Time": 0.178,
+      "Actual Total Time": 7.787,
+      "Actual Rows": 1749,
+      "Actual Loops": 1,
+      "Index Cond": "((category = 'electronics'::text) AND (price >= '100'::double precision) AND (price <= '800'::double precision))",
+      "Rows Removed by Index Recheck": 0,
+      "Shared Hit Blocks": 1763,
+      "Shared Read Blocks": 0,
+      "Shared Dirtied Blocks": 0,
+      "Shared Written Blocks": 0,
+      "Local Hit Blocks": 0,
+      "Local Read Blocks": 0,
+      "Local Dirtied Blocks": 0,
+      "Local Written Blocks": 0,
+      "Temp Read Blocks": 0,
+      "Temp Written Blocks": 0
+    }
+  }
+}

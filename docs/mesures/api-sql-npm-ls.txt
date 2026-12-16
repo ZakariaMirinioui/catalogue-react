@@ -1,0 +1,10 @@
+catalogue-api-sql@1.0.0 C:\Users\ziko9\Desktop\Personal Space\Study\Licence\TPs & TDs\catalogue-react\api-sql
++-- @prisma/adapter-pg@7.10.1
+| `-- pg@8.23.1 deduped
++-- @prisma/client@7.10.1
+| `-- prisma@7.10.1 deduped
++-- pg@8.23.1
+| `-- pg-pool@3.14.0
+|   `-- pg@8.23.1 deduped
+`-- prisma@7.10.1
+
