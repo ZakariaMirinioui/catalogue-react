@@ -1,3 +1,6 @@
+// app.js — assemble l'application Express : middlewares, puis routes, puis erreurs.
+// Appelé par server.js (démarrage) et par les tests Jest (sans ouvrir de port).
+// L'ordre des app.use ci-dessous fait partie du contrat : cors → json → sanitize → routes → 404 → erreurs.
 require('dotenv').config();
 
 const express = require('express');

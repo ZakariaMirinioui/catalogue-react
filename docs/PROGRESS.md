@@ -43,6 +43,19 @@
 - `docs/collection-postman.json` (v2.1 : auth, produits, avis, favoris, stats, commandes, utilisateurs).
 - `docs/RAPPORT.md` (3 pages max) et `docs/DECISIONS.md`.
 
+## Simplification du code (sans changement de comportement)
+
+- Baseline avant simplification : API 36 tests verts (8 suites), front 19 tests verts (7 fichiers), build front OK (`docs/mesures/simplification-baseline-*.txt`) ; tag `avant-simplification` sur le commit de départ.
+- Objectif : code clair pour expliquer et modifier sans aide — fonctions courtes, étapes explicites, commentaires en français (rôle du fichier en tête, séparateurs, pourquoi sur les parties difficiles), suppression du code mort. Routes, codes HTTP, arborescence, `wrap`, `withTransaction`, pipelines et Prisma 7 inchangés.
+- [x] `api/` racine, `config/`, `models/`, `utils/` : en-têtes de fichiers (vérifié : tests API verts, voir mesure de fin d'étape).
+- [ ] `api/src/middlewares/` : en-têtes et pourquoi (`sanitize`, `errorHandler`).
+- [ ] `api/src/controllers/` : suppression de l'export mort de `refreshProductRating`, `me` réutilise `publicUser`, filtre prix explicite, commentaires curseur/transaction/pipelines.
+- [ ] `api/src/routes/` : chaînes de validation multilignes, fabrique `buildRules` remplacée par deux listes explicites (création / modification).
+- [ ] `api/src/scripts/` : statuts du seed en boucles explicites, stages du benchmark en parcours itératif commenté.
+- [ ] `api-sql/` : ternaire `orderBy` remplacé par if/else, validation de commande découpée, statuts du seed SQL en boucles.
+- [ ] `src/services/`, `src/context/` : suppression de `deleteReview` sans appelant, `getMe` direct, `isFavorite` simplifié, pourquoi du contexte d'authentification.
+- [ ] `src/pages/`, `src/components/`, `App.jsx`, `main.jsx` : état d'`AdminStats` en `useState` séparés (style des autres pages), en-têtes et séparateurs.
+
 ## Reste à faire
 
 - Optionnel (bonus ex. 32) : recherche plein texte `$text`, service API dans `docker-compose`, cache de statistiques, script de sauvegarde, soft delete.

@@ -1,4 +1,5 @@
-// Crée une erreur HTTP portant un code de statut, exploitée par errorHandler.
+// httpError.js — fabrique d'erreurs HTTP (statut + message) pour les contrôleurs.
+// Appelé par tous les contrôleurs et middlewares ; lu en dernier par errorHandler.js.
 function httpError(status, message) {
   const error = new Error(message);
   error.status = status;

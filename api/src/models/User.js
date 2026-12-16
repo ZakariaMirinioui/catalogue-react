@@ -1,3 +1,6 @@
+// User.js — schéma Mongoose des comptes (rôle, mot de passe haché, favoris).
+// Utilisé par les contrôleurs auth/favoris/commandes. `select: false` sur password :
+// le hash n'est jamais renvoyé sauf demande explicite `.select('+password')` à la connexion.
 const mongoose = require('mongoose');
 
 const userSchema = new mongoose.Schema(

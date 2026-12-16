@@ -1,3 +1,6 @@
+// Product.js — schéma Mongoose des produits du catalogue.
+// `rating`/`ratingCount` sont la moyenne des avis, recalculée par agrégation
+// dans reviewController.js (jamais calculées ici ni en boucle JavaScript).
 const mongoose = require('mongoose');
 
 const productSchema = new mongoose.Schema(

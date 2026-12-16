@@ -1,3 +1,6 @@
+// Review.js — schéma Mongoose des avis (une référence produit + une référence auteur).
+// L'unicité « un avis par produit et par utilisateur » est garantie par l'index
+// unique composé en bas de fichier, pas par un test dans le code.
 const mongoose = require('mongoose');
 
 const reviewSchema = new mongoose.Schema(

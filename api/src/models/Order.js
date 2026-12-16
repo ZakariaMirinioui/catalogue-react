@@ -1,3 +1,6 @@
+// Order.js — schéma Mongoose des commandes et de leurs lignes.
+// Chaque ligne copie le titre et le prix au moment de l'achat : la commande
+// reste lisible même si le produit change ensuite.
 const mongoose = require('mongoose');
 
 // Chaque ligne conserve le titre et le prix unitaire au moment de l'achat.
