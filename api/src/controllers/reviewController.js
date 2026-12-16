@@ -1,9 +1,11 @@
+// Recalcul rating et ratingCount par agrégation MongoDB.
+// On utilise aggregate() au lieu d'une boucle JavaScript : le calcul se fait dans la base,
+// ce qui est beaucoup plus rapide et plus sûr pour de gros volumes.
 const mongoose = require('mongoose');
 const Review = require('../models/Review');
 const Product = require('../models/Product');
 const httpError = require('../utils/httpError');
 
-// Recalcule rating et ratingCount par agrégation (jamais par une boucle JavaScript).
 async function refreshProductRating(productId) {
   const objectId = new mongoose.Types.ObjectId(productId);
 
@@ -19,20 +21,24 @@ async function refreshProductRating(productId) {
   ]);
 
   await Product.findByIdAndUpdate(objectId, {
+    // Note : si aucun avis, rating vaut 0 et ratingCount vaut 0.
     rating: stats ? Math.round(stats.rating * 10) / 10 : 0,
     ratingCount: stats ? stats.ratingCount : 0,
   });
 }
 
-// GET /api/v1/products/:id/reviews — pagination par curseur, du plus récent au plus ancien.
+// GET /api/v1/products/:id/reviews
+// Retourne la liste des avis d'un produit, paginée par curseur (_id décroissant).
+// nextCursor est nul quand il n'y a plus d'avis à afficher.
 exports.list = async (req, res) => {
   const productId = new mongoose.Types.ObjectId(req.params.id);
-  const exists = await Product.exists({ _id: productId });
-  if (!exists) {
+
+  // Vérifie que le produit existe avant de chercher ses avis.
+  if (!await Product.exists({ _id: productId })) {
     throw httpError(404, 'Produit introuvable.');
   }
 
-  const limit = Math.min(50, Math.max(1, Number.parseInt(req.query.limit, 10) || 10));
+  const limit = Math.min(50, Math.max(1, Number(req.query.limit) || 10));
   let cursor = null;
 
   if (req.query.cursor !== undefined) {
@@ -47,7 +53,8 @@ exports.list = async (req, res) => {
     filter._id = { $lt: cursor };
   }
 
-  // On lit un document de plus pour savoir s'il reste une page.
+  // Lit limit + 1 documents : si il en reste un après limit, on en garde limit et
+  // nextCursor pointe vers le suivant ; sinon nextCursor est null (fin de liste).
   const docs = await Review.find(filter)
     .sort({ _id: -1 })
     .limit(limit + 1)
@@ -57,16 +64,18 @@ exports.list = async (req, res) => {
 
   const hasMore = docs.length > limit;
   const data = hasMore ? docs.slice(0, limit) : docs;
-  const nextCursor = hasMore ? data[data.length - 1]._id : null;
+  const nextCursor = hasMore ? data[limit - 1]._id : null;
 
   return res.json({ data, nextCursor });
 };
 
 // POST /api/v1/products/:id/reviews
+// Crée un avis. L'index unique { product: 1, user: 1 } garantit qu'un utilisateur
+// ne peut poster qu'un seul avis par produit (erreur 11000 => 409).
 exports.create = async (req, res) => {
   const productId = new mongoose.Types.ObjectId(req.params.id);
-  const product = await Product.exists({ _id: productId });
-  if (!product) {
+
+  if (!await Product.exists({ _id: productId })) {
     throw httpError(404, 'Produit introuvable.');
   }
 
@@ -79,7 +88,7 @@ exports.create = async (req, res) => {
       comment: req.body.comment || '',
     });
   } catch (error) {
-    // L'index unique composé garantit l'unicité : on traduit l'erreur 11000 en 409.
+    // Erreur d'index unique : l'utilisateur a déjà noté ce produit.
     if (error.code === 11000) {
       throw httpError(409, 'Vous avez déjà noté ce produit.');
     }
@@ -96,7 +105,8 @@ exports.create = async (req, res) => {
   return res.status(201).json({ data });
 };
 
-// DELETE /api/v1/reviews/:id — propriétaire ou administrateur.
+// DELETE /api/v1/reviews/:id
+// Supprime un avis : seul le propriétaire ou un administrateur peut le faire.
 exports.remove = async (req, res) => {
   const review = await Review.findById(req.params.id);
   if (!review) {

@@ -1,3 +1,7 @@
+// Panier : affichage, modification de quantité, validation de commande.
+// Validation appelle POST /orders (transactionnelle) puis redirige vers /commandes.
+// Déconnexion si non authentifié, 401 → /login.
+
 import { useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { useCart } from '../context/CartContext.jsx'
@@ -46,9 +50,7 @@ function Cart() {
       <section className="container">
         <h1>Panier</h1>
         <p>Votre panier est vide.</p>
-        <Link to="/produits" className="btn">
-          Voir les produits
-        </Link>
+        <Link to="/produits" className="btn">Voir les produits</Link>
       </section>
     )
   }
@@ -100,9 +102,7 @@ function Cart() {
           <button className="btn" onClick={handleOrder} disabled={submitting}>
             {submitting ? 'Validation...' : 'Valider la commande'}
           </button>
-          <button className="btn danger" onClick={clearCart}>
-            Vider le panier
-          </button>
+          <button className="btn danger" onClick={clearCart}>Vider le panier</button>
         </div>
       </div>
     </section>

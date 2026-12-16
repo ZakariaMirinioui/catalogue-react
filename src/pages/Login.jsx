@@ -1,3 +1,6 @@
+// Page de connexion : formulaire email/mot de passe.
+// Envoi via useAuth.login, redirection vers la page d'origine ou /produits.
+
 import { useState } from 'react'
 import { Link, useNavigate, useLocation } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext.jsx'

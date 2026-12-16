@@ -1,16 +1,12 @@
+// Contrôleur des produits (CRUD, filtrage, tri, pagination).
+// Routes : GET /api/v1/products, GET /api/v1/products/categories,
+// GET /api/v1/products/:id, POST/PUT/DELETE /api/v1/products (admin uniquement).
+
 const Product = require('../models/Product');
 const httpError = require('../utils/httpError');
 
-const SORTS = new Set([
-  'price',
-  '-price',
-  'rating',
-  '-rating',
-  'createdAt',
-  '-createdAt',
-  'title',
-  '-title',
-]);
+// Tri autorisés : price, -price, rating, -rating, createdAt, -title, title
+const VALID_SORTS = ['price', '-price', 'rating', '-rating', 'createdAt', '-createdAt', 'title', '-title'];
 
 function escapeRegex(value) {
   return String(value).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
@@ -26,27 +22,27 @@ function parsePrice(value, name) {
 
 // GET /api/v1/products
 exports.list = async (req, res) => {
-  const page = Math.max(1, Number.parseInt(req.query.page, 10) || 1);
-  const limit = Math.min(50, Math.max(1, Number.parseInt(req.query.limit, 10) || 12));
+  const page = Math.max(1, Number(req.query.page) || 1);
+  const limit = Math.min(50, Math.max(1, Number(req.query.limit) || 12));
   const filter = {};
 
   if (req.query.category) {
     filter.category = String(req.query.category);
   }
 
-  // Recherche par préfixe, échappée : elle peut utiliser un index, contrairement à « contient ».
+  // Recherche par motif (n'importe où dans le titre), caractères échappés.
+  // L'utilisateur peut entrer "phone" pour trouver "iPhone", "Telephone", etc.
+  // On utilise des caractères échappés pour éviter les interprétations Regex inattendues.
   if (req.query.q) {
-    filter.title = { $regex: `^${escapeRegex(req.query.q)}`, $options: 'i' };
+    filter.title = { $regex: '.*' + escapeRegex(req.query.q) + '.*', $options: 'i' };
   }
 
   if (req.query.minPrice !== undefined) {
     filter.price = { ...(filter.price || {}), $gte: parsePrice(req.query.minPrice, 'minPrice') };
   }
-
   if (req.query.maxPrice !== undefined) {
     filter.price = { ...(filter.price || {}), $lte: parsePrice(req.query.maxPrice, 'maxPrice') };
   }
-
   if (filter.price && filter.price.$gte !== undefined && filter.price.$lte !== undefined && filter.price.$gte > filter.price.$lte) {
     throw httpError(400, 'minPrice doit être inférieur ou égal à maxPrice.');
   }
@@ -60,7 +56,7 @@ exports.list = async (req, res) => {
     }
   }
 
-  const sort = SORTS.has(req.query.sort) ? req.query.sort : '-createdAt';
+  const sort = (req.query.sort && VALID_SORTS.includes(req.query.sort)) ? req.query.sort : '-createdAt';
 
   const [data, total] = await Promise.all([
     Product.find(filter)

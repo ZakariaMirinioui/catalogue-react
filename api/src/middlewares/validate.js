@@ -1,6 +1,8 @@
+// Lit les erreurs d'express-validator et renvoie 400 + détails.
+// Appelé par les routes après leurs règles de validation body(...) .
+// Si les données sont valides, next() est appelé sans exécuter le contrôleur.
 const { validationResult } = require('express-validator');
 
-// Renvoie 400 avec la liste des erreurs de validation express-validator.
 module.exports = (req, res, next) => {
   const result = validationResult(req);
   if (result.isEmpty()) {

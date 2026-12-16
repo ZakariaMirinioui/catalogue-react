@@ -1,7 +1,9 @@
+// Vérifie le jeton JWT Bearer et place { id, role } dans req.user.
+// Routes privées l'utilisent avant authorize(...roles).
+// Absence ou jeton invalide/expiré → 401 (next avec httpError).
 const jwt = require('jsonwebtoken');
 const httpError = require('../utils/httpError');
 
-// Vérifie le jeton Bearer et place { id, role } dans req.user.
 module.exports = (req, res, next) => {
   const header = req.headers.authorization || '';
   const [scheme, token] = header.split(' ');

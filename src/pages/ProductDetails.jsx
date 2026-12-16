@@ -1,5 +1,9 @@
+// Fiche produit : détails, avis paginés, cœur favori, formulaire d'avis.
+// Avis : 5 par page, « Charger plus » via nextCursor.
+// Soumission : 409 « Déjà noté », 401 → /login.
+
 import { useEffect, useState } from 'react'
-import { useParams, Link, useLocation, useNavigate } from 'react-router-dom'
+import { useParams, Link, useNavigate, useLocation } from 'react-router-dom'
 import { getProductById, getProductReviews, createReview } from '../services/api.js'
 import { useCart } from '../context/CartContext.jsx'
 import { useAuth } from '../context/AuthContext.jsx'
@@ -29,7 +33,6 @@ function ProductDetails() {
   const [nextCursor, setNextCursor] = useState(null)
   const [reviewsLoading, setReviewsLoading] = useState(true)
   const [reviewsError, setReviewsError] = useState('')
-  const [loadingMore, setLoadingMore] = useState(false)
 
   const [rating, setRating] = useState(5)
   const [comment, setComment] = useState('')
@@ -38,7 +41,7 @@ function ProductDetails() {
   const [submitSuccess, setSubmitSuccess] = useState('')
   const [favoriteError, setFavoriteError] = useState('')
 
-  // Le useEffect se relance si l'id change dans l'URL
+  // Chargement du produit et des avis au mount (ou changement d'id).
   useEffect(() => {
     let ignore = false
     setLoading(true)
@@ -80,14 +83,13 @@ function ProductDetails() {
     loadProduct()
     loadReviews()
 
-    return () => {
-      ignore = true
-    }
+    return () => { ignore = true }
   }, [id])
 
+  // Charge la page suivante d'avis (cursor).
   async function handleLoadMore() {
     if (!nextCursor) return
-    setLoadingMore(true)
+    setReviewsLoading(true)
     setReviewsError('')
     try {
       const data = await getProductReviews(id, {
@@ -97,25 +99,24 @@ function ProductDetails() {
       setReviews((previous) => [...previous, ...data.data])
       setNextCursor(data.nextCursor)
     } catch (err) {
-      setReviewsError(err.message || 'Impossible de charger plus d\u2019avis')
+      setReviewsError(err.message || 'Impossible de charger plus d\'avis')
     } finally {
-      setLoadingMore(false)
+      setReviewsLoading(false)
     }
   }
 
+  // Basculer un favori (redirection /login si pas connecté).
   async function handleFavorite() {
-    if (!isAuthenticated) {
-      navigate('/login', { state: { from: location } })
-      return
-    }
+    if (!isAuthenticated) return // redirection gérée par AuthContext
     setFavoriteError('')
     try {
       await toggleFavorite(product.id)
     } catch (err) {
-      setFavoriteError(err.message || 'Action impossible pour le moment.')
+      setFavoriteError(err.message || 'Impossible de mettre à jour le favori.')
     }
   }
 
+  // Soumission d'avis : gère 401 (déconnexion) et 409 (déjà noté).
   async function handleReviewSubmit(event) {
     event.preventDefault()
     setSubmitError('')
@@ -133,6 +134,7 @@ function ProductDetails() {
       setRating(5)
       setSubmitSuccess('Votre avis a été publié.')
 
+      // Rafraîchir la fiche et la première page d'avis.
       const [refreshedProduct, refreshedReviews] = await Promise.all([
         getProductById(id),
         getProductReviews(id, { limit: REVIEWS_LIMIT }),
@@ -169,19 +171,13 @@ function ProductDetails() {
         <div>
           <h1>{product.title}</h1>
           <p>{product.description}</p>
-          <p>
-            <strong>Prix :</strong> {product.price} Dh
-          </p>
-          <p>
-            <strong>Catégorie :</strong> {product.category}
-          </p>
+          <p><strong>Prix :</strong> {product.price} Dh</p>
+          <p><strong>Catégorie :</strong> {product.category}</p>
           <p>
             <strong>Note moyenne :</strong> {Number(product.rating || 0).toFixed(1)} / 5 (
             {product.ratingCount || 0} avis)
           </p>
-          <p>
-            <strong>Stock :</strong> {product.stock}
-          </p>
+          <p><strong>Stock :</strong> {product.stock}</p>
           <div className="details-actions">
             <button className="btn" onClick={() => addToCart(product)}>
               Ajouter au panier
@@ -231,9 +227,9 @@ function ProductDetails() {
             type="button"
             className="btn"
             onClick={handleLoadMore}
-            disabled={loadingMore}
+            disabled={reviewsLoading}
           >
-            {loadingMore ? 'Chargement...' : 'Charger plus'}
+            {reviewsLoading ? 'Chargement...' : 'Charger plus'}
           </button>
         )}
       </section>

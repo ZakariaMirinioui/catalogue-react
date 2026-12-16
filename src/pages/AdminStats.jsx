@@ -1,3 +1,6 @@
+// Statistiques admin : trois tableaux (top clients, CA par catégorie, CA mensuel).
+// Protégé par auth + authorize('admin') (géré par ProtectedRoute).
+
 import { useEffect, useState } from 'react'
 import {
   getMonthlyRevenue,
@@ -53,9 +56,7 @@ function AdminStats() {
     }
 
     load()
-    return () => {
-      ignore = true
-    }
+    return () => { ignore = true }
   }, [])
 
   if (state.loading) return <Loader message="Chargement des statistiques..." />

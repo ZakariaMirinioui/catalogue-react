@@ -1,3 +1,7 @@
+// Administration : CRUD produits (créer, modifier, supprimer).
+// Tableau avec produits, formulaire d'édition/suppression.
+// Bouton "Voir les statistiques" vers /admin/stats.
+
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import {
@@ -38,9 +42,7 @@ function Admin() {
     }
   }
 
-  useEffect(() => {
-    loadProducts()
-  }, [])
+  useEffect(() => { loadProducts() }, [])
 
   function handleChange(event) {
     const { name, value } = event.target

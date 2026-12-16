@@ -1,9 +1,11 @@
+// Route protégée : redirige vers /login si l'utilisateur n'est pas connecté.
+// adminOnly=true : montre un message "Accès réservé aux administrateurs"
+// pour les comptes non-administrés (pas de redirection).
+
 import { Navigate, useLocation } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext.jsx'
 import { Loader } from './Status.jsx'
 
-// Route protégée : redirige vers /login si non connecté.
-// Avec adminOnly, un compte "user" voit un message d'accès refusé.
 function ProtectedRoute({ children, adminOnly = false }) {
   const { isAuthenticated, isAdmin, loading } = useAuth()
   const location = useLocation()

@@ -1,9 +1,14 @@
+// Statistiques administrateur — trois routes protégées par auth + authorize('admin').
+
 const Order = require('../models/Order');
 const httpError = require('../utils/httpError');
 
+// Statuts de commandes qui contribuent au chiffre d'affaires.
 const REVENUE_STATUSES = ['paid', 'shipped'];
 
-// GET /api/v1/stats/top-customers — 5 meilleurs clients, sans jamais exposer le mot de passe.
+// GET /api/v1/stats/top-customers
+// Retourne les 5 clients ayant le plus dépensé (uniquement commandes paid/shipped).
+// $project exclut le mot de passe haché.
 exports.topCustomers = async (req, res) => {
   const data = await Order.aggregate([
     { $match: { status: { $in: REVENUE_STATUSES } } },
@@ -41,6 +46,7 @@ exports.topCustomers = async (req, res) => {
 };
 
 // GET /api/v1/stats/sales-by-category
+// Agrégation : unwind des items, lookup produit, groupBy catégorie avec multiplication prix×quantité.
 exports.salesByCategory = async (req, res) => {
   const data = await Order.aggregate([
     { $match: { status: { $in: REVENUE_STATUSES } } },
@@ -57,9 +63,7 @@ exports.salesByCategory = async (req, res) => {
     {
       $group: {
         _id: '$product.category',
-        revenue: {
-          $sum: { $multiply: ['$items.unitPrice', '$items.quantity'] },
-        },
+        revenue: { $sum: { $multiply: ['$items.unitPrice', '$items.quantity'] } },
         itemsSold: { $sum: '$items.quantity' },
         ordersCount: { $sum: 1 },
       },
@@ -80,6 +84,7 @@ exports.salesByCategory = async (req, res) => {
 };
 
 // GET /api/v1/stats/monthly-revenue?year=2025
+// Groupe par mois (format %Y-%m). L'année est optionnelle et validée 2000–2100.
 exports.monthlyRevenue = async (req, res) => {
   const match = { status: { $in: REVENUE_STATUSES } };
 

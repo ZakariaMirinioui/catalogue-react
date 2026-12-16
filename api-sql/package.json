@@ -10,7 +10,9 @@
     "seed": "node node_modules/tsx/dist/cli.mjs prisma/seed.ts",
     "benchmark": "node node_modules/tsx/dist/cli.mjs scripts/benchmark.ts",
     "generate": "node node_modules/prisma/build/index.js generate",
-    "migrate": "node node_modules/prisma/build/index.js migrate dev"
+    "migrate": "node node_modules/prisma/build/index.js migrate dev",
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit"
   },
   "dependencies": {
     "@prisma/adapter-pg": "7.10.1",
@@ -28,6 +30,6 @@
     "@types/pg": "^8.11.10",
     "prisma": "7.10.1",
     "tsx": "^4.19.2",
-    "typescript": "^5.7.2"
+    "typescript": "^5.9.3"
   }
 }

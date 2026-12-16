@@ -10,7 +10,8 @@
     "test": "node node_modules/jest/bin/jest.js --runInBand",
     "test:coverage": "node node_modules/jest/bin/jest.js --runInBand --coverage",
     "seed": "node src/scripts/seed.js",
-    "benchmark": "node src/scripts/benchmark.js"
+    "benchmark": "node src/scripts/benchmark.js",
+    "lint": "eslint ."
   },
   "dependencies": {
     "bcrypt": "^6.0.0",

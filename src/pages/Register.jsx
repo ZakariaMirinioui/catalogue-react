@@ -1,3 +1,6 @@
+// Page d'inscription : formulaire nom/email/mot de passe.
+// Envoi via useAuth.register, redirection vers /produits à la réussite.
+
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext.jsx'

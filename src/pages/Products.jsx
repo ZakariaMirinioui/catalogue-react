@@ -1,3 +1,8 @@
+// Catalogue produit : affichage filtrable, pagination et tri.
+// Filtres : recherche (q), catégorie, prix min/max, en stock, tri.
+// Application des filtres remet la page à 1. Les filtres sont conservés
+// lors du changement de page.
+
 import { useEffect, useState } from 'react'
 import { getCategories, getProducts } from '../services/api.js'
 import ProductCard from '../components/ProductCard.jsx'
@@ -22,20 +27,13 @@ function Products() {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState(null)
 
+  // Chargement des catégories depuis l'API (facultatif).
   useEffect(() => {
-    let ignore = false
-    getCategories()
-      .then((data) => {
-        if (!ignore) setCategories(data)
-      })
-      .catch(() => {
-        // La liste des catégories est facultative pour afficher le catalogue.
-      })
-    return () => {
-      ignore = true
-    }
+    getCategories().then((data) => setCategories(data)).catch(() => {})
   }, [])
 
+  // Chargement des produits : les paramètres sont ceux d'applied (filtres actifs)
+  // avec une limite par défaut de 12 et la page courante.
   useEffect(() => {
     let ignore = false
     setLoading(true)
@@ -65,9 +63,7 @@ function Products() {
     }
 
     load()
-    return () => {
-      ignore = true
-    }
+    return () => { ignore = true }
   }, [applied, page])
 
   function handleChange(event) {
@@ -151,9 +147,7 @@ function Products() {
           />
           En stock
         </label>
-        <button className="btn" type="submit">
-          Appliquer
-        </button>
+        <button className="btn" type="submit">Appliquer</button>
       </form>
 
       {loading ? (
