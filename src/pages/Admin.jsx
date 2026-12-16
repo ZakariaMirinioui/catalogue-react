@@ -11,6 +11,7 @@ import {
   updateProduct,
 } from '../services/api.js'
 import { Loader, ErrorMessage } from '../components/Status.jsx'
+import { useToast } from '../components/Toast.jsx'
 
 const EMPTY_FORM = {
   title: '',
@@ -22,6 +23,7 @@ const EMPTY_FORM = {
 }
 
 function Admin() {
+  const { show } = useToast()
   const [products, setProducts] = useState([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
@@ -83,8 +85,10 @@ function Admin() {
     try {
       if (editingId) {
         await updateProduct(editingId, payload)
+        show('Produit mis à jour')
       } else {
         await createProduct(payload)
+        show('Produit créé')
       }
       resetForm()
       await loadProducts()
@@ -99,6 +103,7 @@ function Admin() {
     setError('')
     try {
       await deleteProduct(id)
+      show('Produit supprimé')
       if (editingId === id) resetForm()
       await loadProducts()
     } catch (err) {
@@ -182,39 +187,41 @@ function Admin() {
         </div>
       </form>
 
-      <table className="admin-table">
-        <thead>
-          <tr>
-            <th>Titre</th>
-            <th>Catégorie</th>
-            <th>Prix</th>
-            <th>Stock</th>
-            <th>Actions</th>
-          </tr>
-        </thead>
-        <tbody>
-          {products.map((product) => (
-            <tr key={product.id}>
-              <td>{product.title}</td>
-              <td>{product.category}</td>
-              <td>{product.price} Dh</td>
-              <td>{product.stock}</td>
-              <td className="admin-actions">
-                <button type="button" className="btn" onClick={() => startEdit(product)}>
-                  Modifier
-                </button>
-                <button
-                  type="button"
-                  className="btn danger"
-                  onClick={() => handleDelete(product.id)}
-                >
-                  Supprimer
-                </button>
-              </td>
+      <div className="table-wrap">
+        <table className="admin-table">
+          <thead>
+            <tr>
+              <th>Titre</th>
+              <th>Catégorie</th>
+              <th>Prix</th>
+              <th>Stock</th>
+              <th>Actions</th>
             </tr>
-          ))}
-        </tbody>
-      </table>
+          </thead>
+          <tbody>
+            {products.map((product) => (
+              <tr key={product.id}>
+                <td>{product.title}</td>
+                <td>{product.category}</td>
+                <td>{product.price} Dh</td>
+                <td>{product.stock}</td>
+                <td className="admin-actions">
+                  <button type="button" className="btn secondary btn-sm" onClick={() => startEdit(product)}>
+                    Modifier
+                  </button>
+                  <button
+                    type="button"
+                    className="btn danger btn-sm"
+                    onClick={() => handleDelete(product.id)}
+                  >
+                    Supprimer
+                  </button>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
     </section>
   )
 }

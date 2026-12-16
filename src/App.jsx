@@ -2,6 +2,7 @@ import { lazy, Suspense } from 'react'
 import { Routes, Route } from 'react-router-dom'
 import Navbar from './components/Navbar.jsx'
 import ProtectedRoute from './components/ProtectedRoute.jsx'
+import { ToastProvider } from './components/Toast.jsx'
 import { Loader } from './components/Status.jsx'
 import Home from './pages/Home.jsx'
 
@@ -20,7 +21,7 @@ const NotFound = lazy(() => import('./pages/NotFound.jsx'))
 
 function App() {
   return (
-    <>
+    <ToastProvider>
       <Navbar />
       <main>
         {/* Suspense affiche un fallback pendant le chargement des pages lazy */}
@@ -68,7 +69,7 @@ function App() {
           </Routes>
         </Suspense>
       </main>
-    </>
+    </ToastProvider>
   )
 }
 

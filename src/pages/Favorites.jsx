@@ -3,9 +3,12 @@ import { Link } from 'react-router-dom'
 import { getFavorites } from '../services/api.js'
 import { useAuth } from '../context/AuthContext.jsx'
 import { Loader, ErrorMessage } from '../components/Status.jsx'
+import { useToast } from '../components/Toast.jsx'
+import { HeartIcon } from '../components/Icons.jsx'
 
 function Favorites() {
   const { toggleFavorite } = useAuth()
+  const { show } = useToast()
   const [favorites, setFavorites] = useState([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
@@ -38,6 +41,7 @@ function Favorites() {
       setFavorites((previous) =>
         previous.filter((product) => String(product.id) !== String(productId))
       )
+      show('Retiré des favoris')
     } catch (err) {
       setActionError(err.message || 'Impossible de retirer ce favori.')
     }
@@ -55,7 +59,11 @@ function Favorites() {
         </p>
       )}
       {favorites.length === 0 ? (
-        <p className="status">Aucun favori pour le moment.</p>
+        <div className="empty-state">
+          <span className="empty-icon"><HeartIcon size={28} /></span>
+          <p>Aucun favori pour le moment.</p>
+          <Link to="/produits" className="btn">Parcourir le catalogue</Link>
+        </div>
       ) : (
         <div className="grid">
           {favorites.map((product) => (
@@ -68,10 +76,11 @@ function Favorites() {
                 <strong>{product.price} Dh</strong>
                 <button
                   type="button"
-                  className="btn danger"
+                  className="btn danger btn-sm"
                   aria-label={`Retirer des favoris ${product.title}`}
                   onClick={() => handleRemove(product.id)}
                 >
+                  <HeartIcon filled />
                   Retirer
                 </button>
               </div>

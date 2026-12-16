@@ -7,11 +7,14 @@ import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { useCart } from '../context/CartContext.jsx'
 import { useAuth } from '../context/AuthContext.jsx'
 import { createOrder } from '../services/api.js'
+import { useToast } from '../components/Toast.jsx'
+import { BagIcon, MinusIcon, PlusIcon, TrashIcon } from '../components/Icons.jsx'
 
 function Cart() {
   const { items, removeFromCart, updateQuantity, clearCart, totalItems, totalPrice } =
     useCart()
   const { isAuthenticated } = useAuth()
+  const { show } = useToast()
   const navigate = useNavigate()
   const location = useLocation()
   const [submitting, setSubmitting] = useState(false)
@@ -33,6 +36,7 @@ function Cart() {
         }))
       )
       clearCart()
+      show('Commande enregistrée, merci !')
       navigate('/commandes', { replace: true, state: { orderCreated: true } })
     } catch (err) {
       if (err.status === 401) {
@@ -49,8 +53,11 @@ function Cart() {
     return (
       <section className="container">
         <h1>Panier</h1>
-        <p>Votre panier est vide.</p>
-        <Link to="/produits" className="btn">Voir les produits</Link>
+        <div className="empty-state">
+          <span className="empty-icon"><BagIcon size={28} /></span>
+          <p>Votre panier est vide.</p>
+          <Link to="/produits" className="btn">Voir les produits</Link>
+        </div>
       </section>
     )
   }
@@ -66,20 +73,23 @@ function Cart() {
             <span>{item.price} Dh</span>
             <div className="qty">
               <button
+                type="button"
                 aria-label={`Diminuer la quantité de ${item.title}`}
                 onClick={() => updateQuantity(item.id, item.quantity - 1)}
               >
-                −
+                <MinusIcon />
               </button>
               <span data-testid={`qty-${item.id}`}>{item.quantity}</span>
               <button
+                type="button"
                 aria-label={`Augmenter la quantité de ${item.title}`}
                 onClick={() => updateQuantity(item.id, item.quantity + 1)}
               >
-                +
+                <PlusIcon />
               </button>
             </div>
-            <button className="btn danger" onClick={() => removeFromCart(item.id)}>
+            <button className="btn danger btn-sm" onClick={() => removeFromCart(item.id)}>
+              <TrashIcon />
               Supprimer
             </button>
           </li>

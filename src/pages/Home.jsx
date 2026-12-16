@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom'
+import { ArrowRightIcon } from '../components/Icons.jsx'
 
 function Home() {
   return (
@@ -7,6 +8,7 @@ function Home() {
       <p>Découvrez nos produits, consultez leurs détails et gérez votre panier.</p>
       <Link to="/produits" className="btn">
         Voir le catalogue
+        <ArrowRightIcon />
       </Link>
     </section>
   )

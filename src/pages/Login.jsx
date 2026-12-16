@@ -4,9 +4,11 @@
 import { useState } from 'react'
 import { Link, useNavigate, useLocation } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext.jsx'
+import { useToast } from '../components/Toast.jsx'
 
 function Login() {
   const { login } = useAuth()
+  const { show } = useToast()
   const navigate = useNavigate()
   const location = useLocation()
   const [email, setEmail] = useState('')
@@ -22,7 +24,8 @@ function Login() {
     setError('')
     setSubmitting(true)
     try {
-      await login(email, password)
+      const user = await login(email, password)
+      show(`Bienvenue, ${user?.name || 'connecté'} !`)
       navigate(from, { replace: true })
     } catch (err) {
       setError(err.message || 'Connexion impossible.')
@@ -33,38 +36,40 @@ function Login() {
 
   return (
     <section className="container">
-      <h1>Connexion</h1>
-      <form onSubmit={handleSubmit} className="form">
-        <label>
-          Email
-          <input
-            type="email"
-            value={email}
-            onChange={(event) => setEmail(event.target.value)}
-            required
-          />
-        </label>
-        <label>
-          Mot de passe
-          <input
-            type="password"
-            value={password}
-            onChange={(event) => setPassword(event.target.value)}
-            required
-          />
-        </label>
-        {error && (
-          <p className="status error" role="alert">
-            {error}
-          </p>
-        )}
-        <button className="btn" type="submit" disabled={submitting}>
-          {submitting ? 'Connexion...' : 'Se connecter'}
-        </button>
-        <small>
-          Pas encore de compte ? <Link to="/register">Créer un compte</Link>
-        </small>
-      </form>
+      <div className="auth-card">
+        <h1>Connexion</h1>
+        <form onSubmit={handleSubmit} className="form">
+          <label>
+            Email
+            <input
+              type="email"
+              value={email}
+              onChange={(event) => setEmail(event.target.value)}
+              required
+            />
+          </label>
+          <label>
+            Mot de passe
+            <input
+              type="password"
+              value={password}
+              onChange={(event) => setPassword(event.target.value)}
+              required
+            />
+          </label>
+          {error && (
+            <p className="status error" role="alert">
+              {error}
+            </p>
+          )}
+          <button className="btn" type="submit" disabled={submitting}>
+            {submitting ? 'Connexion...' : 'Se connecter'}
+          </button>
+          <small>
+            Pas encore de compte ? <Link to="/register">Créer un compte</Link>
+          </small>
+        </form>
+      </div>
     </section>
   )
 }

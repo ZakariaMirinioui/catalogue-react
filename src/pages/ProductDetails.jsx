@@ -8,6 +8,8 @@ import { getProductById, getProductReviews, createReview } from '../services/api
 import { useCart } from '../context/CartContext.jsx'
 import { useAuth } from '../context/AuthContext.jsx'
 import { Loader, ErrorMessage } from '../components/Status.jsx'
+import { useToast } from '../components/Toast.jsx'
+import { BagIcon, ChevronLeftIcon, HeartIcon } from '../components/Icons.jsx'
 
 const REVIEWS_LIMIT = 5
 
@@ -22,6 +24,7 @@ function ProductDetails() {
   const { id } = useParams()
   const { addToCart } = useCart()
   const { isAuthenticated, isFavorite, toggleFavorite } = useAuth()
+  const { show } = useToast()
   const navigate = useNavigate()
   const location = useLocation()
 
@@ -40,6 +43,7 @@ function ProductDetails() {
   const [submitError, setSubmitError] = useState('')
   const [submitSuccess, setSubmitSuccess] = useState('')
   const [favoriteError, setFavoriteError] = useState('')
+  const [heartPop, setHeartPop] = useState(false)
 
   // Chargement du produit et des avis au mount (ou changement d'id).
   useEffect(() => {
@@ -109,11 +113,18 @@ function ProductDetails() {
   async function handleFavorite() {
     if (!isAuthenticated) return // redirection gérée par AuthContext
     setFavoriteError('')
+    setHeartPop(true)
     try {
       await toggleFavorite(product.id)
+      show(favorite ? 'Retiré des favoris' : 'Ajouté aux favoris')
     } catch (err) {
       setFavoriteError(err.message || 'Impossible de mettre à jour le favori.')
     }
+  }
+
+  function handleAddToCart() {
+    addToCart(product)
+    show(`${product.title} ajouté au panier`)
   }
 
   // Soumission d'avis : gère 401 (déconnexion) et 409 (déjà noté).
@@ -165,7 +176,10 @@ function ProductDetails() {
 
   return (
     <section className="container details">
-      <Link to="/produits">Retour au catalogue</Link>
+      <Link to="/produits">
+        <ChevronLeftIcon />
+        Retour au catalogue
+      </Link>
       <div className="details-content">
         <img src={product.thumbnail} alt={product.title} />
         <div>
@@ -179,17 +193,24 @@ function ProductDetails() {
           </p>
           <p><strong>Stock :</strong> {product.stock}</p>
           <div className="details-actions">
-            <button className="btn" onClick={() => addToCart(product)}>
+            <button className="btn" onClick={handleAddToCart}>
+              <BagIcon size={16} />
               Ajouter au panier
             </button>
             <button
               type="button"
-              className={`btn favorite-toggle${favorite ? ' active' : ''}`}
+              className={`btn secondary favorite-toggle${favorite ? ' active' : ''}`}
               aria-label={favorite ? 'Retirer des favoris' : 'Ajouter aux favoris'}
               aria-pressed={favorite}
               onClick={handleFavorite}
             >
-              {favorite ? '♥ Retirer des favoris' : '♡ Ajouter aux favoris'}
+              <span
+                className={`heart${heartPop ? ' pop' : ''}`}
+                onAnimationEnd={() => setHeartPop(false)}
+              >
+                <HeartIcon filled={favorite} />
+              </span>
+              {favorite ? 'Retirer des favoris' : 'Ajouter aux favoris'}
             </button>
           </div>
           {favoriteError && (

@@ -35,6 +35,7 @@
 - `AuthContext` réel (`/auth/login`, `/auth/me`, inscription, déconnexion, favoris), `ProtectedRoute` avec `adminOnly`.
 - Catalogue filtrable (prix min/max, en stock, catégorie, recherche, tri, pagination retour page 1), fiche produit (note moyenne, `ratingCount`, avis « Charger plus », formulaire avec 409 exact et 401 → `/login`), cœur favori, `/favoris`, `/commandes`, `/admin` CRUD, `/admin/stats` trois tableaux.
 - Vérifié : `npm test` 19/19 (`docs/mesures/front-tests.txt`), `npm run build` OK (`docs/mesures/front-build.txt`).
+- Refonte visuelle : direction papier chaud/encre/accent safran, serif éditorial pour les titres de page, jeux d'icônes SVG maison, toasts après chaque action, cœur favori animé. Vérifié : 19/19 tests, build OK, contrôle visuel dans Brave (bureau et mobile 390 px).
 
 ## Tests API et livrables (ex. 31) — ✅ FAIT
 
