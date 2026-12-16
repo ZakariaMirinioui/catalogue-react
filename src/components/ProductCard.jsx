@@ -1,28 +1,22 @@
+// Carte produit : affichage, cœur favori, bouton panier.
 import { useState } from 'react'
-import { Link, useLocation, useNavigate } from 'react-router-dom'
+import { Link } from 'react-router-dom'
 import { useCart } from '../context/CartContext.jsx'
 import { useAuth } from '../context/AuthContext.jsx'
 
 function ProductCard({ product }) {
   const { addToCart } = useCart()
   const { isAuthenticated, isFavorite, toggleFavorite } = useAuth()
-  const navigate = useNavigate()
-  const location = useLocation()
-  const [error, setError] = useState('')
-  const [busy, setBusy] = useState(false)
   const favorite = isFavorite(product.id)
+  const [busy, setBusy] = useState(false)
 
   async function handleFavorite() {
-    if (!isAuthenticated) {
-      navigate('/login', { state: { from: location } })
-      return
-    }
+    if (!isAuthenticated) return // redirection gérée par AuthContext
     setBusy(true)
-    setError('')
     try {
       await toggleFavorite(product.id)
-    } catch (err) {
-      setError(err.message || 'Action impossible pour le moment.')
+    } catch {
+      // erreur gérée par le composant parent ou un toast
     } finally {
       setBusy(false)
     }
@@ -50,11 +44,6 @@ function ProductCard({ product }) {
       <p className="rating">
         Note : {Number(product.rating || 0).toFixed(1)} / 5 ({product.ratingCount || 0} avis)
       </p>
-      {error && (
-        <p className="error-box" role="alert">
-          {error}
-        </p>
-      )}
       <div className="card-footer">
         <strong>{product.price} Dh</strong>
         <button className="btn" onClick={() => addToCart(product)}>
