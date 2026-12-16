@@ -25,7 +25,7 @@ function Cart() {
           <li key={item.id} className="cart-item">
             <img src={item.thumbnail} alt={item.title} />
             <span className="cart-title">{item.title}</span>
-            <span>{item.price} $</span>
+            <span>{item.price} Dh</span>
             <div className="qty">
               <button
                 aria-label={`Diminuer la quantité de ${item.title}`}
@@ -53,7 +53,7 @@ function Cart() {
           Nombre d'articles : <strong data-testid="total-items">{totalItems}</strong>
         </p>
         <p>
-          Montant total : <strong data-testid="total-price">{totalPrice.toFixed(2)} $</strong>
+          Montant total : <strong data-testid="total-price">{totalPrice.toFixed(2)} Dh</strong>
         </p>
         <button className="btn danger" onClick={clearCart}>
           Vider le panier

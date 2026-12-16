@@ -48,7 +48,7 @@ function ProductDetails() {
           <h1>{product.title}</h1>
           <p>{product.description}</p>
           <p>
-            <strong>Prix :</strong> {product.price} $
+            <strong>Prix :</strong> {product.price} Dh
           </p>
           <p>
             <strong>Catégorie :</strong> {product.category}

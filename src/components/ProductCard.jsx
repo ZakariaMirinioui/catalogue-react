@@ -12,7 +12,7 @@ function ProductCard({ product }) {
       </Link>
       <p className="category">{product.category}</p>
       <div className="card-footer">
-        <strong>{product.price} $</strong>
+        <strong>{product.price} Dh</strong>
         <button className="btn" onClick={() => addToCart(product)}>
           Ajouter
         </button>
