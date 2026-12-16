@@ -1060,12 +1060,245 @@ input[type="radio"] {
   gap: 8px;
 }
 
-.stats h2 {
-  margin-top: 30px;
+/* Statistiques : résumé des états, listes et barres légères */
+
+.status-summary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 20px;
 }
 
-.stats .table-wrap:last-child {
+.status-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 6px 14px 6px 8px;
+  box-shadow: var(--shadow);
+  font-size: 0.85rem;
+  color: var(--ink-soft);
+}
+
+.status-chip strong {
+  color: var(--ink);
+  font-size: 0.95rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.panel {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  padding: 20px;
+  box-shadow: var(--shadow);
+  margin-bottom: 20px;
+}
+
+.panel h2 {
+  margin-bottom: 14px;
+}
+
+.panel-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.panel-head h2 {
   margin-bottom: 0;
+}
+
+.panel-note {
+  color: var(--ink-faint);
+  font-size: 0.82rem;
+}
+
+.panel-empty {
+  color: var(--ink-soft);
+  margin: 0;
+  padding: 8px 0;
+}
+
+/* Dernières commandes */
+.recent-orders {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.recent-order {
+  display: grid;
+  grid-template-columns: 120px 70px 1fr auto 110px;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 4px;
+  border-bottom: 1px solid var(--line);
+  font-size: 0.9rem;
+}
+
+.recent-order:last-child {
+  border-bottom: none;
+}
+
+.order-date {
+  color: var(--ink-soft);
+}
+
+.order-ref {
+  color: var(--ink-faint);
+  font-variant-numeric: tabular-nums;
+}
+
+.order-items {
+  color: var(--ink-soft);
+}
+
+.order-total {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Deux colonnes sur bureau */
+.stats-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+}
+
+/* Top clients : liste classée avec barre relative */
+.rank-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.rank-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.rank-index {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: rgba(36, 31, 25, 0.06);
+  color: var(--ink-soft);
+  font-size: 0.8rem;
+  font-weight: 700;
+  flex: none;
+}
+
+.rank-identity {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.rank-email {
+  color: var(--ink-faint);
+  font-size: 0.8rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.rank-track {
+  height: 4px;
+  border-radius: 999px;
+  background: rgba(36, 31, 25, 0.07);
+  overflow: hidden;
+  margin-top: 4px;
+}
+
+.rank-fill {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--accent);
+  opacity: 0.55;
+}
+
+.rank-figures {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 2px;
+  font-size: 0.85rem;
+}
+
+.rank-figures strong {
+  font-variant-numeric: tabular-nums;
+}
+
+.rank-figures span {
+  color: var(--ink-faint);
+  font-size: 0.78rem;
+}
+
+/* Barres (catégories, mois) */
+.bar-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.bar-item {
+  display: grid;
+  grid-template-columns: 110px 1fr 100px 80px;
+  align-items: center;
+  gap: 10px;
+  font-size: 0.87rem;
+}
+
+.bar-label {
+  color: var(--ink-soft);
+  text-transform: capitalize;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.bar-track {
+  height: 8px;
+  border-radius: 999px;
+  background: rgba(36, 31, 25, 0.07);
+  overflow: hidden;
+}
+
+.bar-fill {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--accent);
+}
+
+.bar-value {
+  text-align: right;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.bar-note {
+  color: var(--ink-faint);
+  font-size: 0.78rem;
+  text-align: right;
 }
 
 /* ---------- 404 ---------- */
@@ -1168,6 +1401,12 @@ input[type="radio"] {
 
 /* ---------- Petits écrans ---------- */
 
+@media (max-width: 860px) {
+  .stats-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
 @media (max-width: 640px) {
   .navbar {
     gap: 10px;
@@ -1199,6 +1438,23 @@ input[type="radio"] {
 
   .toast {
     max-width: none;
+  }
+
+  .recent-order {
+    grid-template-columns: 1fr auto;
+    row-gap: 4px;
+  }
+
+  .order-ref {
+    display: none;
+  }
+
+  .bar-item {
+    grid-template-columns: 90px 1fr 80px;
+  }
+
+  .bar-note {
+    display: none;
   }
 }
 

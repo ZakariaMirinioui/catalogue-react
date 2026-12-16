@@ -1,5 +1,5 @@
 import { lazy, Suspense } from 'react'
-import { Routes, Route } from 'react-router-dom'
+import { Routes, Route, Navigate } from 'react-router-dom'
 import Navbar from './components/Navbar.jsx'
 import ProtectedRoute from './components/ProtectedRoute.jsx'
 import { ToastProvider } from './components/Toast.jsx'
@@ -65,6 +65,8 @@ function App() {
                 </ProtectedRoute>
               }
             />
+            {/* URL doublée (ex. /admin/stats/admin/stats) : on revient à la page réelle. */}
+            <Route path="/admin/stats/*" element={<Navigate to="/admin/stats" replace />} />
             <Route path="*" element={<NotFound />} />
           </Routes>
         </Suspense>
