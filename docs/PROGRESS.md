@@ -34,7 +34,7 @@
 - `src/services/api.js` branché sur `/api/v1` via `VITE_API_URL`, jeton Bearer automatique, gestion 400/401/403, normalisation `id`.
 - `AuthContext` réel (`/auth/login`, `/auth/me`, inscription, déconnexion, favoris), `ProtectedRoute` avec `adminOnly`.
 - Catalogue filtrable (prix min/max, en stock, catégorie, recherche, tri, pagination retour page 1), fiche produit (note moyenne, `ratingCount`, avis « Charger plus », formulaire avec 409 exact et 401 → `/login`), cœur favori, `/favoris`, `/commandes`, `/admin` CRUD, `/admin/stats` trois tableaux.
-- Vérifié : `npm test` 18/18 (`docs/mesures/front-tests.txt`), `npm run build` OK (`docs/mesures/front-build.txt`).
+- Vérifié : `npm test` 19/19 (`docs/mesures/front-tests.txt`), `npm run build` OK (`docs/mesures/front-build.txt`).
 
 ## Tests API et livrables (ex. 31) — ✅ FAIT
 

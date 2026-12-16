@@ -80,7 +80,7 @@ Format : décision → pourquoi → quand la réviser. Une entrée par décision
 
 ## D16 — 2026-12-16 — Front branché sur l'API réelle
 
-- `src/services/api.js` centralise les appels `/api/v1`, stocke le jeton dans `localStorage` (`catalogue_token`) et ajoute `Authorization: Bearer` automatiquement. Un 401 sur une requête authentifiée efface le jeton et déclenche l'événement `auth:unauthorized` qui vide le contexte utilisateur.
+- `src/services/api.js` centralise les appels `/api/v1`, stocke le jeton dans `localStorage` (`catalogue_token`) et ajoute `Authorization: Bearer` automatiquement. Un 401 sur une requête authentifiée efface le jeton et déclenche l'événement `auth:unauthorized` qui vide le contexte utilisateur et redirige vers `/login`.
 - Les produits de l'API (`_id`) sont normalisés en `id` côté front pour rester compatibles avec le panier de la Partie 1. La devise affichée est `Dh`, conformément à la modification locale préexistante du front.
 - `ProtectedRoute` attend la fin de la vérification de session (`/auth/me`) avant de rediriger, pour éviter une redirection parasite au rechargement d'une page protégée.
 

@@ -1,18 +1,17 @@
 
 [1m[7m[36m RUN [39m[27m[22m [36mv2.1.9 [39m[90mC:/Users/ziko9/Desktop/Personal Space/Study/Licence/TPs & TDs/catalogue-react[39m
 
-(node:16220) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(node:7492) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
 (Use `node --trace-warnings ...` to show where the warning was created)
 [90mstderr[2m | src/__tests__/ProductDetails.test.jsx[2m > [22m[2mFiche produit — avis[2m > [22m[2maffiche la note moyenne, les avis et charge la suite avec nextCursor
 [22m[39m⚠️ React Router Future Flag Warning: React Router will begin wrapping state updates in `React.startTransition` in v7. You can use the `v7_startTransition` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_starttransition.
 ⚠️ React Router Future Flag Warning: Relative route resolution within Splat routes is changing in v7. You can use the `v7_relativeSplatPath` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_relativesplatpath.
 
- [32m✓[39m src/__tests__/ProductDetails.test.jsx [2m([22m[2m3 tests[22m[2m)[22m[33m 1372[2mms[22m[39m
-   [33m[2m✓[22m[39m Fiche produit — avis[2m > [22maffiche la note moyenne, les avis et charge la suite avec nextCursor [33m519[2mms[22m[39m
-   [33m[2m✓[22m[39m Fiche produit — avis[2m > [22menvoie un avis pour un utilisateur connecté et rafraîchit la fiche [33m745[2mms[22m[39m
+ [32m✓[39m src/__tests__/ProductDetails.test.jsx [2m([22m[2m4 tests[22m[2m)[22m[33m 1069[2mms[22m[39m
+   [33m[2m✓[22m[39m Fiche produit — avis[2m > [22menvoie un avis pour un utilisateur connecté et rafraîchit la fiche [33m605[2mms[22m[39m
 
 [2m Test Files [22m [1m[32m1 passed[39m[22m[90m (1)[39m
-[2m      Tests [22m [1m[32m3 passed[39m[22m[90m (3)[39m
-[2m   Start at [22m 18:33:30
-[2m   Duration [22m 5.48s[2m (transform 274ms, setup 314ms, collect 714ms, tests 1.37s, environment 1.94s, prepare 453ms)[22m
+[2m      Tests [22m [1m[32m4 passed[39m[22m[90m (4)[39m
+[2m   Start at [22m 18:39:07
+[2m   Duration [22m 3.31s[2m (transform 136ms, setup 148ms, collect 398ms, tests 1.07s, environment 982ms, prepare 234ms)[22m
 
