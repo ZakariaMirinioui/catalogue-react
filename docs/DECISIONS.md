@@ -1,28 +1,58 @@
-# DECISIONS.md — Lectures simplifiées et ambiguïtés (Partie 3)
+# DECISIONS.md — Lectures et choix techniques
 
-Format : décision → pourquoi → quand la réviser. Une ligne par décision, datée.
+Format : décision → pourquoi → quand la réviser. Une entrée par décision datée.
 
-## D1 — 2026-12-16 — PDFs et API Partie 2 absents de ce dépôt (bloquant Prompt 1)
+## D1 — 2026-12-16 — PDFs reçus ; API Partie 2 absente, donc construite dans `api/`
 
-- **Constat (commandes réelles, `docs/mesures/prompt0-audit.md`)** : ni `docs/partie2.pdf` ni `docs/partie3.pdf` dans ce dépôt, ni aucun PDF sous `TPs & TDs\` (recherche récursive) ; les dossiers voisins `catalogue-produits` et `catalogue-react - Copy` sont aussi des fronts sans API ; aucune dépendance Express/Mongoose/Jest/Prisma dans ce repo.
-- **Lecture simplifiée adoptée (à la demande de l'utilisateur : « considérer Partie 1 et 2 prêtes »)** : ce dépôt est traité comme la Partie 1 front. La Partie 2 API est **supposée exister ailleurs** et devra être localisée (chemin/repo à confirmer par l'utilisateur) avant d'implémenter les ex. 20–28 ; à défaut, le Prompt 1 devra créer/restaurer l'API — décision à prendre explicitement, pas par défaut.
-- **À faire par l'utilisateur (5 min du guide)** : créer `docs/`, y copier `partie2.pdf` + `partie3.pdf`, committer, démarrer Docker Desktop.
-- **Révision** : dès réception des PDF, relire `docs/PLAN.md` ligne par ligne contre les énoncés (routes/codes/noms exacts) et corriger les mentions « à confirmer ».
+- Les énoncés sont maintenant dans `docs/partie2.pdf` et `docs/partie3.pdf` (texte extrait dans les `.txt` voisins). Le plan a été recalé sur l'énoncé réel : l'ex. 21 est la modélisation + le seed, l'ex. 22 couvre avis **et** favoris, l'ex. 23 couvre les filtres et le curseur.
+- Le dépôt ne contenait que le front. L'API de la Partie 2 n'existe nulle part dans les dossiers voisins : elle est donc construite dans `api/` conformément à `docs/partie2.pdf`, avant les exercices de la Partie 3.
+- Le front sera branché sur cette API (exigences de la Partie 2, ex. 18) lors de l'étape d'intégration React.
 
-## D2 — 2026-12-16 — Revenus statistiques : `paid` + `shipped` (Prompt 3 du guide)
+## D2 — 2026-12-16 — Revenus : commandes `paid` + `shipped`
 
-- Toutes les statistiques de chiffre d'affaires (ex. 26) utilisent les commandes `paid` et `shipped`.
-- Raison : lecture imposée par le guide Prompt 3 ; à reconfirmer contre `partie3.pdf`.
+- Toutes les statistiques de chiffre d'affaires (ex. 26) utilisent les statuts `paid` et `shipped`, comme demandé dans l'énoncé de l'ex. 26 (« commandes paid ou shipped »).
+- Les commandes `pending` sont exclues des revenus mais restent comptées dans le seed.
 
-## D3 — 2026-12-16 — `monthly-revenue` : paramètre `year` optionnel validé
+## D3 — 2026-12-16 — `monthly-revenue` : `year` optionnel validé
 
-- Si l'énoncé ne précise pas, adopter : année optionnelle, validée (entier plausible), mois manquants = 0 ou absents selon l'énoncé — à trancher à la lecture du PDF.
+- `year` est optionnel ; s'il est fourni, il doit être un entier sur 4 chiffres (2000–2100) sinon 400. Le filtre est appliqué dans le `$match` initial.
+- Sans année, tous les mois de toutes les commandes payées/expédiées sont renvoyés, triés par mois.
 
-## D4 — 2026-12-16 — bcrypt : le passage 10 → 12 (si retenu) ne concerne que les nouveaux comptes
+## D4 — 2026-12-16 — bcrypt : 10 tours au socle, mesure 10/12/14 à l'ex. 28
 
-- La Partie 2 exigeait 10 rounds ; le guide Prompt 4 demande de mesurer 10/12/14 et de justifier. Décision provisoire : ne changer le nombre de rounds que pour les **nouveaux** comptes (les anciens hashes restent vérifiables car bcrypt stocke le coût dans le hash). À confirmer contre `partie3.pdf` ex. 28.
+- Le socle Partie 2 applique 10 tours (exigence de `docs/partie2.pdf`). L'ex. 28 mesure 10/12/14, choisit et applique la valeur retenue **aux nouveaux comptes**. Les hashes existants restent valides car bcrypt stocke le coût dans le hash.
+- La valeur finale et sa justification seront consignées ici après la mesure.
 
-## D5 — 2026-12-16 — Modifications non committées préexistantes (non touchées au Prompt 0)
+## D5 — 2026-12-16 — Modifications non committées préexistantes (front)
 
-- `src/pages/Cart.jsx` + `src/pages/ProductDetails.jsx` : devise `$` → `Dh` non committée au démarrage, avec un bug introduit (`aria-label` « Dh{item.title} » dans `Cart.jsx:31`).
-- Décision : ne pas les committer ni les corriger au Prompt 0 (aucun code fonctionnel). À traiter dans le commit de nettoyage du Prompt 1 : corriger l'`aria-label`, harmoniser la devise (aussi `ProductCard.jsx:15` et `Cart.jsx:56` affichent encore `$`), puis committer séparément.
+- `src/pages/Cart.jsx` et `src/pages/ProductDetails.jsx` contenaient une modification de devise `$` → `Dh` non committée, avec un bug (`aria-label` « Dh{item.title} »).
+- Elles seront nettoyées lors de l'étape d'intégration du front : correction de l'`aria-label`, harmonisation de la devise (`ProductCard.jsx` et total du panier affichent encore `$`), puis commit séparé.
+
+## D6 — 2026-12-16 — API en CommonJS, Express 4, Mongoose 8
+
+- `docs/partie2.pdf` demande `npm init -y` (CommonJS) et Jest/Supertest ; Jest fonctionne sans configuration ESM expérimentale en CommonJS. Express 4 est stable et évite les changements de `req.query` d'Express 5, tout en gardant le middleware `sanitize` obligatoire.
+- Mongoose 8 est la version stable compatible Node 26.
+- Conséquence : `api/package.json` est indépendant du `package.json` ESM du front.
+
+## D7 — 2026-12-16 — Champ utilisateur `name` (le « nom » de l'énoncé)
+
+- L'énoncé décrit le champ « nom » ; le code utilise `name`, cohérent avec les autres champs anglais (`email`, `password`, `role`, `favorites`). Le front sera adapté (`name` au lieu de `username`).
+- Les réponses d'API exposent `{ id, name, email, role }` et jamais `password`.
+
+## D8 — 2026-12-16 — Recherche `q` par préfixe
+
+- `q` est échappé puis compilé en `^q` insensible à la casse, pour rester indexable (explication demandée à l'ex. 23). Une recherche « contient » (`.*q.*`) reste décrite dans le rapport comme non indexable.
+
+## D9 — 2026-12-16 — Détails de réponse des favoris et notation
+
+- `POST /users/me/favorites/:productId` renvoie 200 avec la liste à jour (opération idempotente grâce à `$addToSet`), `DELETE` renvoie 204.
+- `rating` est la moyenne des avis arrondie à une décimale ; `ratingCount` est le nombre d'avis. Un produit sans avis vaut `rating: 0`, `ratingCount: 0`.
+
+## D10 — 2026-12-16 — Seed destructif mais protégé
+
+- `npm run seed` vide les collections `users`, `products`, `orders`, `reviews` de la base ciblée avant d'insérer, pour être reproductible. Le script refuse de s'exécuter si `NODE_ENV=production` ou si la base n'est pas `catalogue` (sauf `SEED_ALLOW_ANY_DB=true`).
+- Le compte admin par défaut est documenté dans le README ; son mot de passe est haché séparément, les 50 utilisateurs de démonstration partagent un seul hash bcrypt.
+
+## D11 — 2026-12-16 — Replica set annoncé sur `localhost:27017`
+
+- Conformément au guide et pour un accès depuis l'hôte (API et tests), `rs.initiate()` utilise `localhost:27017`. Si l'API est un jour conteneurisée, il faudra réinitier avec un nom d'hôte accessible depuis le réseau Docker ; ce point sera documenté dans le README.

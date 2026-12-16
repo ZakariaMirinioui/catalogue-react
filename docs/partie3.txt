@@ -1,0 +1,293 @@
+
+===== PAGE 1 =====
+PARTIE 3 — ÉNONCÉ DU TP : Base de
+données, relations et agrégation du Catalogue
+Produits
+Technologies : MongoDB/Mongoose · Aggregation Framework · Index · Transactions · PostgreSQL · Prisma · Jest · Supertest
+Durée indicative : 12 à 14 heures
+Niveau : Intermédiaire à avancé
+Prérequis : Parties 1 et 2 du TP (application React et API Express) et cours « Base de données » (Chapitre 4)
+1. Contexte et objectifs
+Dans la Partie 2, l'API enregistre produits, utilisateurs et commandes dans MongoDB. L'entreprise souhaite désormais valoriser
+ses données : permettre aux clients de noter les produits et de gérer leurs favoris, offrir aux administrateurs un tableau de bord
+statistique, et garantir de bonnes performances sur de gros volumes.
+Vous devez donc faire évoluer la couche de données de l'API : modéliser de nouvelles relations, écrire des requêtes avancées,
+mesurer et optimiser les performances avec les index, produire des statistiques par agrégation, rendre la création de commande
+transactionnelle et protéger les données contre les injections. Une version en SQL avec PostgreSQL et Prisma sera ensuite
+réalisée afin de comparer les deux approches, puis le front-end React sera mis à jour.
+Compétences visées
+À la fin de cette partie, l'étudiant doit être capable de :
+1. Choisir un modèle de données (SQL ou NoSQL) et justifier ce choix (relations, schéma, transactions ACID).
+2. Modéliser des relations 1-N et N-N avec Mongoose (ref, populate()) et arbitrer entre imbrication et référence.
+3. Écrire des requêtes avancées : opérateurs de comparaison et logiques, projection, tri, expressions régulières.
+4. Implémenter une pagination par curseur et la comparer à la pagination par décalage.
+5. Créer des index adaptés et vérifier leur effet avec explain().
+6. Détecter et corriger le problème N+1.
+7. Construire des pipelines d'agrégation ($match, $group, $lookup, $sort).
+8. Garantir la cohérence des données avec une transaction (session.withTransaction()).
+9. Protéger les données : injections NoSQL, expressions régulières, hachage bcrypt, secrets, moindre privilège.
+10. Modéliser et interroger une base PostgreSQL avec Prisma (schéma, migrations, include, groupBy, requêtes
+paramétrées).
+11. Comparer ODM et ORM à partir de mesures et non d'impressions.
+12. Tester ces fonctionnalités avec Jest et Supertest, puis les intégrer dans le front-end React.
+===== PAGE 2 =====
+2. Cahier des charges fonctionnel
+Architecture fonctionnelle de la couche données
+Application Catalogue Produits (Partie 3)
+Node.js + Express · MongoDB (Mongoose) · PostgreSQL (Prisma)
+Avis et favoris
+/reviews · /users/me/favorites · populate()
+Statistiques
+/stats · pipeline d'agrégation
+Index et transactions
+explain() · session.withTransaction()
+Sécurité des données
+sanitize · bcrypt · moindre privilège
+Base principale : MongoDB / Mongoose Avis, favoris, commandes transactionnelles, statistiques.
+Version comparative : PostgreSQL / Prisma Mêmes besoins en SQL : relations, migrations, groupBy.
+Architecture globale
+• Client : application React (Vite) sur http://localhost:5173 (inchangée dans son principe).
+• Serveur principal : API Express sur http://localhost:3000, préfixe /api/v1, enrichie des modules avis, favoris et
+statistiques.
+• Base principale : MongoDB avec Mongoose ; un replica set est nécessaire pour les transactions.
+• Version comparative : projet api-sql sur http://localhost:3001, avec PostgreSQL et Prisma.
+• Chaîne de traitement : middlewares (auth, authorize, sanitize, validate) → routes → contrôleurs → modèles → bases de
+données.
+Ressources et points d'accès (nouveautés)
+Ressource Méthode et URL Accès Description
+Avis GET /api/v1/products/:id/reviews Public Avis d'un produit, pagination par curseur
+Avis POST /api/v1/products/:id/reviews Connecté Publier un avis (un seul par produit et par utilisateur)
+Avis DELETE /api/v1/reviews/:id Propriétaire ou admin Supprimer un avis
+Favoris GET /api/v1/users/me/favorites Connecté Produits favoris de l'utilisateur
+Favoris POST /api/v1/users/me/favorites/:pr oductId Connecté Ajouter un favori
+Favoris DELETE /api/v1/users/me/favorites/: productId Connecté Retirer un favori
+Produits GET /api/v1/products (étendu) Public Nouveaux filtres : prix minimum, prix maximum, en stock
+Statistiques GET /api/v1/stats/top-customers Admin Les 5 meilleurs clients
+Statistiques GET /api/v1/stats/sales-by-category Admin Chiffre d'affaires par catégorie
+Statistiques GET /api/v1/stats/monthly-revenue Admin Chiffre d'affaires par mois
+Commandes POST /api/v1/orders (modifié) Connecté Création transactionnelle de la commande
+===== PAGE 3 =====
+Modèles de données (évolutions)
+Modèle Champs principaux
+Review product (référence, obligatoire), user (référence, obligatoire), rating (entier de 1 à 5), comment (500 caractères maximum), horodatage ; index unique composé (product, user)
+User ajout de favorites : tableau de références vers Product
+Product ajout de ratingCount (défaut 0) ; rating devient la moyenne des avis, recalculée par agrégation
+Order index sur user et createdAt ; les lignes (items) conservent le titre et le prix unitaire au moment de l'achat
+User
+nom, email, role
+favorites[] → Product
+Order
+items[], total, status
+user → User
+Review
+rating, comment
+user → User, product → Product
+Product
+title, price, stock
+rating, ratingCount
+1 – N
+1 – N
+1 – N N – N (items)N – N (favorites)
+Paramètres des listes
+GET /api/v1/products?category=smartphones&minPrice=100&maxPrice=800&inStock=true&sort=-price&page=1&li
+mit=12
+• minPrice et maxPrice : bornes de prix (incluses) ; inStock=true : seulement les produits dont le stock est supérieur à 0.
+• Les paramètres de la Partie 2 (page, limit, category, q, sort) restent valables et se combinent avec les nouveaux.
+GET /api/v1/products/66a1c2.../reviews?limit=10&cursor=66b2d4...
+• limit : 10 par défaut, plafonné à 50 côté serveur ; cursor : identifiant du dernier avis reçu.
+• Tri du plus récent au plus ancien ; la réponse contient data et nextCursor (null quand il n'y a plus d'avis).
+Règles imposées
+• Un utilisateur ne peut publier qu'un seul avis par produit : l'unicité est garantie par un index unique, pas par un simple
+test dans le code.
+• La note moyenne et ratingCount sont recalculés par un pipeline d'agrégation après chaque création ou suppression
+d'avis, jamais par une boucle JavaScript.
+• Aucune requête N+1 : les relations sont chargées avec populate() ou $lookup, en limitant les champs renvoyés.
+• La création d'une commande est transactionnelle : le stock est décrémenté et la commande enregistrée ensemble, ou pas
+du tout.
+• Toute entrée contenant un opérateur MongoDB (clé commençant par $ ou contenant un point) est rejetée avec le code 400.
+• Le hash du mot de passe n'apparaît jamais dans une réponse, y compris dans un résultat de $lookup.
+• Les routes /stats sont réservées aux administrateurs (auth puis authorize('admin')).
+• L'application se connecte à MongoDB avec un utilisateur dédié aux droits limités ; les secrets restent dans .env.
+Codes HTTP attendus (compléments)
+Code Situation
+200 / 201 / 204 Succès / création d'un avis / suppression (avis, favori)
+400 Identifiant ou curseur invalide, note hors bornes, opérateur MongoDB interdit
+401 Jeton absent, invalide ou expiré
+403 Suppression de l'avis d'un autre utilisateur ; accès aux statistiques avec un compte user
+404 Produit ou avis inexistant
+409 Avis déjà publié par cet utilisateur pour ce produit
+===== PAGE 4 =====
+Arborescence imposée (ajouts et modifications)
+api/
+├── tests/        reviews.test.js, favorites.test.js, stats.test.js,
+│                 security.test.js, transactions.test.js
+└── src/
+    ├── models/        User.js, Product.js, Order.js (modifiés), Review.js
+    ├── controllers/   reviewController.js, favoriteController.js, statsController.js
+    ├── routes/        reviewRoutes.js, favoriteRoutes.js, statsRoutes.js
+    ├── middlewares/   sanitize.js
+    └── scripts/       seed.js (étendu), benchmark.js
+api-sql/
+├── .env / .env.example
+├── prisma.config.ts
+├── prisma/        schema.prisma, migrations/
+└── src/           lib/prisma.ts, index.ts  (TypeScript ou JavaScript ESM)
+3. Travail demandé
+La numérotation poursuit celle de la Partie 2.
+Exercice 20 — Choix de la base de données
+1. Compléter un tableau comparatif MongoDB / PostgreSQL pour les trois modules du projet (catalogue, commandes, avis)
+selon les critères du cours : forme des données, relations, schéma, transactions, volumétrie.
+2. Identifier les opérations qui exigent les propriétés ACID (création de commande, décrémentation du stock) et expliquer
+comment chaque base les garantit.
+3. Conclure par un paragraphe de 10 lignes maximum : MongoDB reste-t-il le bon choix pour l'API principale ? Ce
+paragraphe ouvre le rapport final.
+Exercice 21 — Relations et modélisation
+1. Créer le modèle Review (product, user, rating, comment) avec références, contraintes (min, max, maxlength) et l'index
+unique composé { product: 1, user: 1 }.
+2. Ajouter à User le tableau favorites (références vers Product) et à Product le champ ratingCount.
+3. Pour chaque lien du schéma de la section 2 (User–Order, Order–Product, Product–Review, User–Product), indiquer s'il est
+imbriqué ou référencé et justifier : la donnée est-elle lue avec son parent ? partagée ? de taille illimitée ?
+4. Étendre seed.js : environ 50 utilisateurs, 300 avis et 200 commandes réparties sur 12 mois (dates de création aléatoires).
+Hacher le mot de passe une seule fois et réutiliser le hash.
+5. Attendre la création des index (Review.init()) avant d'insérer des données, puis les vérifier avec getIndexes() dans
+mongosh ou Compass.
+Exercice 22 — API des avis et des favoris
+1. Écrire reviewController.js : créer, lister et supprimer un avis. Intercepter l'erreur de clé dupliquée (code 11000) pour
+répondre 409.
+2. Après chaque création ou suppression, recalculer rating et ratingCount avec Review.aggregate() ($match, $group,
+$avg, $sum). Attention : aggregate() ne convertit pas automatiquement une chaîne en ObjectId. Un produit sans avis a
+une note de 0.
+3. Répondre 403 si l'avis n'appartient pas à l'utilisateur connecté (sauf administrateur).
+4. Écrire favoriteController.js : ajouter avec $addToSet (aucun doublon), retirer avec $pull, lister avec
+populate('favorites', 'title price thumbnail').
+5. Créer les routeurs, valider les entrées avec express-validator (note entière de 1 à 5, commentaire de 500 caractères
+maximum) et réutiliser le middleware de la Partie 2 qui rejette un identifiant invalide.
+Exercice 23 — Requêtes avancées et pagination par curseur
+1. Étendre GET /products avec minPrice, maxPrice ($gte, $lte) et inStock ($gt). Construire l'objet filter
+dynamiquement en n'y ajoutant que les paramètres présents.
+2. Échapper les caractères spéciaux de q avant de construire l'expression régulière. Expliquer dans le rapport pourquoi une
+recherche par préfixe (^) exploite mieux un index qu'une recherche « contient ».
+3. Utiliser select() pour limiter les champs de la liste et lean() pour alléger la lecture.
+===== PAGE 5 =====
+4. Implémenter la pagination par curseur des avis : tri par _id décroissant, filtre { _id: { $lt: cursor } }, lecture de
+limit + 1 documents pour savoir s'il en reste, calcul de nextCursor. Répondre 400 si le curseur est invalide.
+5. Expliquer pourquoi le curseur reste rapide sur une page profonde alors que skip() ralentit.
+Exercice 24 — Index et performance
+1. Écrire scripts/benchmark.js : dans une base distincte (catalogue_bench), insérer 50 000 produits générés
+aléatoirement, par lots avec insertMany().
+2. Mesurer avec explain('executionStats') la requête « catégorie donnée, prix entre 100 et 800, triée par prix », sans
+index : relever stage, totalDocsExamined, nReturned et executionTimeMillis.
+3. Créer l'index composé { category: 1, price: 1 }, refaire la mesure et présenter un tableau avant / après (COLLSCAN
+puis IXSCAN).
+4. Ajouter sur Review l'index { product: 1, _id: -1 } pour la pagination par curseur et vérifier qu'il est utilisé.
+5. Commenter dans le rapport le coût des index (écritures plus lentes, espace disque) et indiquer quels champs du projet
+méritent ou non un index.
+Exercice 25 — Le problème N+1
+1. Écrire volontairement une version naïve de « Mes commandes » : un find() des commandes, puis une requête par produit
+dans une boucle.
+2. Activer mongoose.set('debug', true) et compter les requêtes émises pour 20 commandes.
+3. Corriger avec populate() (champs limités) ou $lookup, puis compter de nouveau.
+4. Consigner les deux chiffres dans le rapport et supprimer le code naïf.
+Exercice 26 — Agrégation : tableau de bord statistique
+1. Créer statsController.js et statsRoutes.js, protégés par auth puis authorize('admin').
+2. top-customers : $match (commandes paid ou shipped), $group par utilisateur (somme des totaux, nombre de
+commandes), $sort, $limit 5, $lookup vers les utilisateurs, $unwind, $project. Le $lookup ignore select: false :
+exclure explicitement password.
+3. sales-by-category : $unwind des lignes de commande, $lookup vers les produits, $group par catégorie avec
+$multiply (prix unitaire × quantité), $sort.
+4. monthly-revenue : $group avec $dateToString (format %Y-%m), somme et nombre de commandes ; paramètre
+optionnel year appliqué dans le $match.
+5. Placer $match en premier et justifier. Écrire aussi une des statistiques avec find() et reduce() en JavaScript, puis
+expliquer pourquoi le pipeline est préférable (volume de données transféré, index).
+Exercice 27 — Transactions et cohérence (ACID)
+1. Démarrer MongoDB en replica set, par exemple docker run -d -p 27017:27017 --name mongo mongo:8
+--replSet rs0 puis rs.initiate() dans mongosh avec l'hôte localhost:27017 (ou utiliser Atlas, déjà en replica set).
+2. Refactorer POST /orders avec session.withTransaction() : pour chaque ligne, findOneAndUpdate({ _id,
+stock: { $gte: quantity } }, { $inc: { stock: -quantity } }, { session }) ; si le résultat est null, lever
+une erreur de stock ; créer la commande avec Order.create([...], { session }). Le total reste recalculé côté
+serveur.
+3. Écrire un test : commande de deux produits dont le second est en rupture. Vérifier qu'aucune commande n'est créée et
+que le stock du premier produit est inchangé (annulation de la transaction).
+4. Expliquer en 5 lignes les quatre lettres de ACID à partir de cet exemple.
+Exercice 28 — Sécurité des données
+1. Reproduire une injection NoSQL sur une branche de démonstration (jamais en production) : envoyer { "email": {
+"$ne": null }, "password": "x" } à POST /auth/login et constater que la requête change de sens. Consigner
+l'observation.
+2. Écrire middlewares/sanitize.js : rejeter avec 400 toute clé commençant par $ ou contenant un point, de façon
+récursive, dans req.body et req.query. Le placer après express.json et avant les routes. Convertir aussi les valeurs
+sensibles avec String() et ajouter isString() dans les validations.
+3. Écrire un test qui envoie une charge malveillante et vérifie la réponse 400.
+4. Mesurer le temps d'un hachage bcrypt avec 10, 12 et 14 tours (console.time), choisir une valeur et la justifier ;
+l'appliquer aux nouveaux comptes.
+===== PAGE 6 =====
+5. Appliquer le moindre privilège : créer dans mongosh un utilisateur MongoDB avec le seul rôle readWrite sur la base de
+l'application, mettre à jour MONGO_URI et vérifier qu'il ne peut pas lire une autre base.
+6. Documenter dans le README.md la sauvegarde (mongodump / mongorestore), la connexion chiffrée (TLS) et la rotation
+des secrets (JWT_SECRET, mot de passe de la base).
+Exercice 29 — Version SQL avec PostgreSQL et Prisma
+1. Créer le dossier api-sql, installer prisma, @prisma/client et l'adaptateur @prisma/adapter-pg (obligatoire avec
+Prisma 7), lancer PostgreSQL avec Docker et renseigner DATABASE_URL dans .env ; l'URL se règle dans
+prisma.config.ts.
+2. Écrire schema.prisma : User, Product, Order, OrderItem, Review et Favorite (table de jonction N-N à clé
+composite). Ajouter l'unicité @@unique([userId, productId]) sur Review et onDelete: Cascade là où c'est
+pertinent.
+3. Appliquer prisma migrate dev et écrire un script de peuplement à partir de DummyJSON.
+4. Implémenter trois routes : liste des produits (where, orderBy, take, pagination par curseur avec cursor et skip: 1), avis
+d'un produit (include avec select sur le nom de l'auteur) et top clients, en deux versions : groupBy puis findMany, et
+requête brute paramétrée avec prisma.$queryRaw (JOIN, GROUP BY, HAVING).
+5. Activer log: ['query'] sur PrismaClient pour vérifier l'absence de N+1, puis écrire la création de commande avec
+prisma.$transaction.
+6. Présenter dans le rapport un tableau comparatif Mongoose / Prisma : déclaration du modèle, relations, requête agrégée,
+migrations et temps mesuré sur 50 000 lignes, puis conclure.
+Exercice 30 — Intégration avec le front-end React
+1. Fiche produit : afficher la note moyenne, ratingCount et la liste des avis (auteur, note, date, commentaire) avec un
+bouton « Charger plus » basé sur nextCursor.
+2. Ajouter le formulaire d'avis (note de 1 à 5, commentaire) pour un utilisateur connecté. Afficher un message clair pour le
+409 (« Vous avez déjà noté ce produit ») et rediriger vers /login pour un 401, comme dans l'exercice 18.
+3. Ajouter le bouton favori (cœur) sur les cartes et la fiche produit, et la page protégée /favoris.
+4. Ajouter au catalogue les filtres prix minimum, prix maximum et « en stock », combinés avec la pagination et la recherche
+existantes.
+5. Créer la page /admin/stats, réservée aux administrateurs : trois tableaux ou graphiques simples (top clients, chiffre
+d'affaires par catégorie, chiffre d'affaires mensuel) alimentés par services/api.js.
+6. Mettre à jour les tests Vitest : affichage et envoi d'un avis, ajout et retrait d'un favori, accès refusé à /admin/stats pour
+un compte user.
+Exercice 31 — Tests de l'API
+1. Utiliser la base de test distincte de la Partie 2 et écrire au minimum 12 tests Jest / Supertest couvrant :
+• POST /products/:id/reviews : 201, 400 (note 6), 401 (sans jeton), 409 (doublon) ;
+• DELETE /reviews/:id : 403 pour un autre utilisateur, 204 pour le propriétaire ;
+• le recalcul de rating et ratingCount après un avis ;
+• les favoris : ajout sans doublon, retrait ;
+• GET /products/:id/reviews : curseur et nextCursor nul en fin de liste ;
+• GET /stats/* : 403 avec un compte user, 200 avec un compte admin, au plus 5 clients et aucun password ;
+• l'injection NoSQL (400) et l'annulation de la transaction de commande.
+1. Produire le rapport de couverture (jest --coverage) et commenter les fichiers non couverts.
+Exercice 32 — Bonus
+• Recherche plein texte : index text sur title et description, requête $text triée par score.
+• Version Sequelize de api-sql et ajout d'une troisième colonne au tableau comparatif.
+• Suppression logique (soft delete) des produits ou index TTL sur une collection temporaire.
+• Fichier docker-compose.yml démarrant MongoDB en replica set, PostgreSQL et l'API.
+• Cache en mémoire des statistiques, invalidé à chaque nouvelle commande.
+• Sauvegarde automatisée avec mongodump (script planifié).
+4. Livrables
+===== PAGE 7 =====
+1. Les dépôts Git api, api-sql et le front-end mis à jour, avec un fichier README.md expliquant l'installation, le lancement
+de MongoDB en replica set et de PostgreSQL, le peuplement et les tests.
+2. Les fichiers .env.example des trois projets (jamais les vrais secrets).
+3. La collection Postman ou Insomnia mise à jour (avis, favoris, statistiques).
+4. Le rapport de couverture des tests.
+5. Un court rapport (3 pages maximum) justifiant : le choix de la base (exercice 20), les mesures d'index avant / après et le
+comptage des requêtes N+1, les protections contre les injections et la gestion des secrets, et la comparaison Mongoose /
+Prisma.
+5. Barème indicatif (sur 20)
+Critère Points
+Modélisation et relations (Review, favoris, imbrication ou référence) 2
+API des avis et des favoris 2
+Requêtes avancées et pagination par curseur 2
+Index, performances et problème N+1 2
+Agrégation (3 routes de statistiques) 3
+Transactions (ACID) 2
+Sécurité des données 2
+Version SQL avec Prisma et comparaison 2
+Tests Jest / Supertest 1
+Intégration front-end 2
+Bonus +2
