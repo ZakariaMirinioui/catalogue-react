@@ -1,0 +1,31 @@
+{
+  "name": "catalogue-api",
+  "version": "1.0.0",
+  "private": true,
+  "description": "API du catalogue produits — Parties 2 et 3",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node node_modules/nodemon/bin/nodemon.js server.js",
+    "test": "node node_modules/jest/bin/jest.js --runInBand",
+    "test:coverage": "node node_modules/jest/bin/jest.js --runInBand --coverage",
+    "seed": "node src/scripts/seed.js",
+    "benchmark": "node src/scripts/benchmark.js"
+  },
+  "dependencies": {
+    "bcrypt": "^6.0.0",
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2",
+    "express-rate-limit": "^7.5.0",
+    "express-validator": "^7.2.1",
+    "helmet": "^8.0.0",
+    "jsonwebtoken": "^9.0.2",
+    "mongoose": "^8.9.5"
+  },
+  "devDependencies": {
+    "jest": "^29.7.0",
+    "nodemon": "^3.1.9",
+    "supertest": "^7.0.0"
+  }
+}
