@@ -4,7 +4,7 @@ import { useAuth } from '../context/AuthContext.jsx'
 
 function Navbar() {
   const { totalItems } = useCart()
-  const { isAuthenticated, user, logout } = useAuth()
+  const { isAuthenticated, isAdmin, user, logout } = useAuth()
 
   return (
     <header className="navbar">
@@ -12,13 +12,18 @@ function Navbar() {
         Catalogue
       </Link>
       <nav>
-        <NavLink to="/" end>Accueil</NavLink>
+        <NavLink to="/" end>
+          Accueil
+        </NavLink>
         <NavLink to="/produits">Produits</NavLink>
         <NavLink to="/panier">Panier ({totalItems})</NavLink>
-        <NavLink to="/admin">Admin</NavLink>
+        {isAuthenticated && <NavLink to="/favoris">Favoris</NavLink>}
+        {isAuthenticated && <NavLink to="/commandes">Mes commandes</NavLink>}
+        {isAdmin && <NavLink to="/admin">Admin</NavLink>}
+        {isAdmin && <NavLink to="/admin/stats">Statistiques</NavLink>}
         {isAuthenticated ? (
           <button className="link-btn" onClick={logout}>
-            Déconnexion ({user.username})
+            Déconnexion ({user.name})
           </button>
         ) : (
           <NavLink to="/login">Connexion</NavLink>

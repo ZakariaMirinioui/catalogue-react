@@ -11,7 +11,11 @@ const Products = lazy(() => import('./pages/Products.jsx'))
 const ProductDetails = lazy(() => import('./pages/ProductDetails.jsx'))
 const Cart = lazy(() => import('./pages/Cart.jsx'))
 const Login = lazy(() => import('./pages/Login.jsx'))
+const Register = lazy(() => import('./pages/Register.jsx'))
+const Favorites = lazy(() => import('./pages/Favorites.jsx'))
+const Orders = lazy(() => import('./pages/Orders.jsx'))
 const Admin = lazy(() => import('./pages/Admin.jsx'))
+const AdminStats = lazy(() => import('./pages/AdminStats.jsx'))
 const NotFound = lazy(() => import('./pages/NotFound.jsx'))
 
 function App() {
@@ -27,11 +31,36 @@ function App() {
             <Route path="/produits/:id" element={<ProductDetails />} />
             <Route path="/panier" element={<Cart />} />
             <Route path="/login" element={<Login />} />
+            <Route path="/register" element={<Register />} />
+            <Route
+              path="/favoris"
+              element={
+                <ProtectedRoute>
+                  <Favorites />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/commandes"
+              element={
+                <ProtectedRoute>
+                  <Orders />
+                </ProtectedRoute>
+              }
+            />
             <Route
               path="/admin"
               element={
-                <ProtectedRoute>
+                <ProtectedRoute adminOnly>
                   <Admin />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/admin/stats"
+              element={
+                <ProtectedRoute adminOnly>
+                  <AdminStats />
                 </ProtectedRoute>
               }
             />

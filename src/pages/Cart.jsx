@@ -1,9 +1,45 @@
-import { Link } from 'react-router-dom'
+import { useState } from 'react'
+import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { useCart } from '../context/CartContext.jsx'
+import { useAuth } from '../context/AuthContext.jsx'
+import { createOrder } from '../services/api.js'
 
 function Cart() {
   const { items, removeFromCart, updateQuantity, clearCart, totalItems, totalPrice } =
     useCart()
+  const { isAuthenticated } = useAuth()
+  const navigate = useNavigate()
+  const location = useLocation()
+  const [submitting, setSubmitting] = useState(false)
+  const [error, setError] = useState('')
+
+  async function handleOrder() {
+    setError('')
+    if (!isAuthenticated) {
+      navigate('/login', { state: { from: location } })
+      return
+    }
+
+    setSubmitting(true)
+    try {
+      await createOrder(
+        items.map((item) => ({
+          productId: item.id,
+          quantity: item.quantity,
+        }))
+      )
+      clearCart()
+      navigate('/commandes', { replace: true, state: { orderCreated: true } })
+    } catch (err) {
+      if (err.status === 401) {
+        navigate('/login', { state: { from: location } })
+        return
+      }
+      setError(err.message || 'Impossible de valider la commande.')
+    } finally {
+      setSubmitting(false)
+    }
+  }
 
   if (items.length === 0) {
     return (
@@ -55,9 +91,19 @@ function Cart() {
         <p>
           Montant total : <strong data-testid="total-price">{totalPrice.toFixed(2)} Dh</strong>
         </p>
-        <button className="btn danger" onClick={clearCart}>
-          Vider le panier
-        </button>
+        {error && (
+          <p className="status error" role="alert">
+            {error}
+          </p>
+        )}
+        <div className="cart-actions">
+          <button className="btn" onClick={handleOrder} disabled={submitting}>
+            {submitting ? 'Validation...' : 'Valider la commande'}
+          </button>
+          <button className="btn danger" onClick={clearCart}>
+            Vider le panier
+          </button>
+        </div>
       </div>
     </section>
   )

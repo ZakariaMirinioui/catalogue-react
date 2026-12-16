@@ -48,9 +48,63 @@ a { color: inherit; text-decoration: none; }
 .qty button { width: 28px; height: 28px; cursor: pointer; }
 .cart-summary { background: #fff; padding: 16px; border-radius: 12px; }
 
-.form { display: flex; flex-direction: column; gap: 12px; max-width: 360px; }
-.form input { display: block; width: 100%; padding: 8px; margin-top: 4px; }
+.form { display: flex; flex-direction: column; gap: 12px; max-width: 420px; }
+.form input, .form select, .form textarea {
+  display: block; width: 100%; padding: 8px; margin-top: 4px; font: inherit;
+}
+.form textarea { resize: vertical; }
 
 .status { text-align: center; padding: 24px; }
 .status.error, .error-box { color: #b00020; }
 .error-box { text-align: center; }
+
+/* Filtres du catalogue */
+.filters {
+  display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-end;
+  background: #fff; padding: 14px; border-radius: 12px; margin-bottom: 16px;
+}
+.filters label { display: flex; flex-direction: column; gap: 4px; font-size: .9rem; }
+.filters input, .filters select { padding: 6px 8px; font: inherit; }
+.filters .checkbox-label { flex-direction: row; align-items: center; gap: 6px; padding-bottom: 8px; }
+.result-count { color: #666; margin: 0 0 12px; }
+.pagination { display: flex; gap: 16px; align-items: center; justify-content: center; margin-top: 20px; }
+.pagination .btn:disabled, .btn:disabled { opacity: .5; cursor: not-allowed; }
+
+/* Favoris */
+.card-top { position: relative; }
+.favorite-btn {
+  position: absolute; top: 8px; right: 8px; width: 34px; height: 34px;
+  border-radius: 50%; border: 1px solid #ddd; background: #fff; cursor: pointer;
+  font-size: 1.1rem; color: #888;
+}
+.favorite-btn.active { color: #d6336c; border-color: #d6336c; }
+.favorite-toggle.active { background: #d6336c; }
+.rating { color: #666; font-size: .85rem; margin: 0 0 8px; }
+.details-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+
+/* Avis */
+.reviews, .review-form { margin-top: 32px; }
+.review-list { list-style: none; padding: 0; display: flex; flex-direction: column; gap: 12px; }
+.review-item { background: #fff; border-radius: 12px; padding: 12px 14px; }
+.review-meta { display: flex; gap: 12px; align-items: baseline; color: #666; font-size: .9rem; }
+.review-meta strong { color: #222; }
+.review-item p { margin: 8px 0 0; }
+.reviews > .btn { margin-top: 12px; }
+
+/* Commandes */
+.order-list { list-style: none; padding: 0; display: flex; flex-direction: column; gap: 14px; }
+.order-item { background: #fff; border-radius: 12px; padding: 14px 16px; }
+.order-header { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+.order-lines { margin: 10px 0; padding-left: 18px; }
+.status-badge { padding: 2px 8px; border-radius: 999px; font-size: .8rem; background: #eee; }
+.status-badge.status-paid { background: #dff3e4; color: #1c6b34; }
+.status-badge.status-shipped { background: #dce9ff; color: #1b4b91; }
+.cart-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+
+/* Administration et statistiques */
+.admin-form { margin-bottom: 24px; background: #fff; padding: 16px; border-radius: 12px; max-width: 520px; }
+.admin-table { width: 100%; border-collapse: collapse; background: #fff; margin-bottom: 24px; }
+.admin-table th, .admin-table td { text-align: left; padding: 8px 10px; border-bottom: 1px solid #eee; }
+.admin-table th { background: #fafafa; }
+.admin-actions { display: flex; gap: 8px; }
+.stats h2 { margin-top: 28px; }

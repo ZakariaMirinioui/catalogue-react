@@ -7,6 +7,13 @@ export default defineConfig({
   test: {
     globals: true,
     environment: 'jsdom',
+    environmentOptions: {
+      jsdom: {
+        url: 'http://localhost/',
+      },
+    },
     setupFiles: './src/setupTests.js',
+    // Les tests de l'API (Jest) ne doivent pas être ramassés par Vitest.
+    include: ['src/**/*.{test,spec}.{js,jsx,ts,tsx}'],
   },
 })

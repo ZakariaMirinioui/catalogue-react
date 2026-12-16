@@ -2,6 +2,7 @@ import { describe, it, expect } from 'vitest'
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router-dom'
+import { AuthProvider } from '../context/AuthContext.jsx'
 import { CartProvider, useCart } from '../context/CartContext.jsx'
 import Cart from '../pages/Cart.jsx'
 
@@ -16,10 +17,12 @@ function AddButton() {
 function setup() {
   return render(
     <MemoryRouter>
-      <CartProvider>
-        <AddButton />
-        <Cart />
-      </CartProvider>
+      <AuthProvider>
+        <CartProvider>
+          <AddButton />
+          <Cart />
+        </CartProvider>
+      </AuthProvider>
     </MemoryRouter>
   )
 }
