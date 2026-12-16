@@ -1,0 +1,27 @@
+POST /auth/login admin -> 200 {"token":"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6IjZiMjJkNGMxYTZkNDJiZjM0MGYwZmE3YyIsInJvbGUiOiJhZG1pbiIsImlhdCI6MTc5NzQ0NDkxMSwiZXhwIjoxNzk3NDQ4NTExfQ.rNtK8Zir-C_5ODHQXSd3n1QAIVqLuQvEIdy6GKYV2J
+POST /auth/register -> 201 {"user":{"id":"6b22d52f99968281d2dc3c16","name":"Test Smoke","email":"smoke1797444911476@test.local","role":"user"}}
+POST /auth/login user -> 200 {"token":"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6IjZiMjJkNTJmOTk5NjgyODFkMmRjM2MxNiIsInJvbGUiOiJ1c2VyIiwiaWF0IjoxNzk3NDQ0OTEyLCJleHAiOjE3OTc0NDg1MTJ9.csgU9RVi_D8hPRbjHihvOmXNmfqMCRlvdegvQS6Uggc"
+GET /auth/me -> 200 {"user":{"id":"6b22d52f99968281d2dc3c16","name":"Test Smoke","email":"smoke1797444911476@test.local","role":"user","favorites":[]}}
+GET /products?limit=2&sort=price -> 200 {"data":[{"_id":"6b22d4c1a6d42bf340f0fa45","title":"Green Chili Pepper","description":"Spicy green chili pepper, ideal for adding heat to your favorite recipes.","category":"groceries","price":0.99,"s
+GET /products/:id/reviews?limit=2 -> 200 {"data":[{"_id":"6b22d4c1a6d42bf340f0fb9e","user":{"_id":"6b22d4c1a6d42bf340f0fa5e","name":"Utilisateur 20"},"rating":5,"comment":"Fonctionne parfaitement au quotidien.","createdAt":"2026-11-29T08:27:
+POST /products/:id/reviews -> 201 {"data":{"_id":"6b22d53099968281d2dc3c20","user":{"_id":"6b22d52f99968281d2dc3c16","name":"Test Smoke"},"rating":5,"comment":"Excellent produit","createdAt":"2026-12-16T18:15:12.160Z"}}
+POST /products/:id/reviews doublon -> 409 {"message":"Vous avez déjà noté ce produit."}
+POST /products/:id/reviews note 6 -> 400 {"message":"Données invalides.","errors":[{"field":"rating","message":"La note doit être un entier compris entre 1 et 5."}]}
+POST /products/:id/reviews sans jeton -> 401 {"message":"Jeton absent ou invalide."}
+POST /auth/register autre -> 201 {"user":{"id":"6b22d53099968281d2dc3c2a","name":"Autre","email":"other1797444911476@test.local","role":"user"}}
+POST /auth/login autre -> 200 {"token":"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6IjZiMjJkNTMwOTk5NjgyODFkMmRjM2MyYSIsInJvbGUiOiJ1c2VyIiwiaWF0IjoxNzk3NDQ0OTEyLCJleHAiOjE3OTc0NDg1MTJ9.0VsAzhxlCcLcPHW8CRLMXdav1kpF1U2gIfOxcboA6r0"
+DELETE /reviews/:id autre utilisateur -> 403 {"message":"Vous ne pouvez pas supprimer l'avis d'un autre utilisateur."}
+DELETE /reviews/:id proprietaire -> 204 
+POST /users/me/favorites/:productId -> 200 {"data":["6b22d4c1a6d42bf340f0fa45"]}
+POST favori doublon (idempotent) -> 200 {"data":["6b22d4c1a6d42bf340f0fa45"]}
+GET /users/me/favorites -> 200 {"data":[{"_id":"6b22d4c1a6d42bf340f0fa45","title":"Green Chili Pepper","price":0.99,"thumbnail":"https://cdn.dummyjson.com/product-images/groceries/green-chili-pepper/thumbnail.webp"}]}
+DELETE /users/me/favorites/:productId -> 204 
+GET /stats/top-customers user -> 403 {"message":"Accès refusé."}
+GET /stats/top-customers admin -> 200 {"data":[{"ordersCount":5,"userId":"6b22d4c1a6d42bf340f0fa60","name":"Utilisateur 22","email":"user22@catalogue.test","totalSpent":14185.17},{"ordersCount":5,"userId":"6b22d4c1a6d42bf340f0fa6b","name"
+GET /stats/sales-by-category admin -> 200 {"data":[{"itemsSold":132,"ordersCount":70,"category":"furniture","revenue":152398.68},{"itemsSold":115,"ordersCount":60,"category":"fragrances","revenue":9448.85},{"itemsSold":459,"ordersCount":229,"
+GET /stats/monthly-revenue?year=2026 -> 200 {"data":[{"ordersCount":10,"month":"2026-01","revenue":3762.34},{"ordersCount":11,"month":"2026-02","revenue":9931.04},{"ordersCount":14,"month":"2026-03","revenue":12279.6},{"ordersCount":14,"month":
+GET /stats/monthly-revenue?year=abc -> 400 {"message":"Le paramètre year doit être une année valide."}
+Injection body ($ne) -> 400 {"message":"Entrée invalide : opérateur MongoDB interdit."}
+Injection query (price[$gt]) -> 400 {"message":"Entrée invalide : opérateur MongoDB interdit."}
+GET /products/pas-un-id -> 400 {"message":"Identifiant invalide."}
+GET /products/inconnu -> 404 {"message":"Produit introuvable."}

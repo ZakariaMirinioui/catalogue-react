@@ -1,0 +1,57 @@
+﻿
+> catalogue-api@1.0.0 seed
+> node src/scripts/seed.js
+
+Nettoyage des collections...
+30 produits ins├®r├®s.
+50 utilisateurs ins├®r├®s (dont 1 administrateur).
+Index de Review :
+[
+  {
+    "v": 2,
+    "key": {
+      "_id": 1
+    },
+    "name": "_id_"
+  },
+  {
+    "v": 2,
+    "key": {
+      "product": 1,
+      "user": 1
+    },
+    "name": "product_1_user_1",
+    "background": true,
+    "unique": true
+  },
+  {
+    "v": 2,
+    "key": {
+      "product": 1,
+      "_id": -1
+    },
+    "name": "product_1__id_-1",
+    "background": true
+  }
+]
+300 avis ins├®r├®s (paires produit/utilisateur uniques).
+200 commandes ins├®r├®es sur 12 mois.
+--- R├®sum├® du seed ---
+{
+  "base": "catalogue",
+  "utilisateurs": 50,
+  "produits": 30,
+  "avis": 300,
+  "commandes": 200,
+  "statutsCommandes": {
+    "paid": 80,
+    "pending": 40,
+    "shipped": 80
+  },
+  "adminEmail": "admin@catalogue.test",
+  "adminMotDePasseValide": true,
+  "motDePasseUtilisateursDemo": "User123!",
+  "dateMinAvis": "2025-12-17T02:30:53.764Z",
+  "dateMaxAvis": "2026-12-14T11:25:02.153Z",
+  "ordreIdSuitDates": true
+}
