@@ -1,8 +1,0 @@
-=== Requetes client (branche demo/nosql-injection) ===
-Email inconnu (chaîne normale) -> 401 {"message":"Email ou mot de passe incorrect."}
-Injection NoSQL { email: { $ne: null }, password: "x" } -> 200 {"token":"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6IjZiMjJkNGMxYTZkNDJiZjM0MGYwZmE3YyIsInJvbGUiOiJhZG1pbiIsImlhdCI6MTc5NzQ0NTMwNiwiZXhwIjoxNzk3NDQ4OTA2fQ.GSuxrZ4lllku5ohnAl71v4rg5eYjf3lJdjn51ukMB0o","user":{"id":"6b2
-
-=== Journal serveur de demonstration ===
-API démarrée sur http://localhost:3002
-[demo] findOne({"email":"inconnu@test.local"}) => aucun
-[demo] findOne({"email":{"$ne":null}}) => admin@catalogue.test (admin)

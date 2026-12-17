@@ -1,5 +1,0 @@
-=== Extrait du journal Prisma (log: ["query"]) ===
-Requêtes émises pour GET /products/1/reviews (contrôle produit, avis, auteurs chargés par un seul IN) :
-prisma:query SELECT "public"."Product"."id" FROM "public"."Product" WHERE ("public"."Product"."id" = $1 AND 1=1) LIMIT $2 OFFSET $3
-prisma:query SELECT "public"."Review"."id", "public"."Review"."productId", "public"."Review"."userId", "public"."Review"."rating", "public"."Review"."comment", "public"."Review"."createdAt", "public"."Review"."updatedAt" FROM "public"."Review" WHERE "public"."Review"."productId" = $1 ORDER BY "public"."Review"."id" DESC LIMIT $2 OFFSET $3
-prisma:query SELECT "public"."User"."id", "public"."User"."name" FROM "public"."User" WHERE "public"."User"."id" IN ($1,$2,$3,$4) OFFSET $5

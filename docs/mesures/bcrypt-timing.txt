@@ -1,9 +1,0 @@
-bcrypt 10 tours: 163.544ms
-  préfixe du hash : $2b$10$
-  vérification : true
-bcrypt 12 tours: 815.374ms
-  préfixe du hash : $2b$12$
-  vérification : true
-bcrypt 14 tours: 2.292s
-  préfixe du hash : $2b$14$
-  vérification : true
